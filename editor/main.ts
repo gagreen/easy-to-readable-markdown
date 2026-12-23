@@ -20,6 +20,7 @@ import {
 } from '../lib/codemirror.mjs'
 import { livePreview, refresh } from './live'
 import { changedRegion, mergeText } from './merge'
+import { readingPanel } from './panel'
 import { readingStyle, type Reading } from './settings'
 import { addTableRow } from './table'
 
@@ -115,14 +116,23 @@ doc.onReplace((value: string) => {
 
 orca.on('theme', () => view.dispatch({ effects: refresh.of(null) }))
 
+function showReading(reading: Reading) {
+  for (const [name, value] of Object.entries(readingStyle(reading))) document.documentElement.style.setProperty(name, value)
+  view.requestMeasure()
+}
+
+const readingSettings = readingPanel(showReading, applySettings)
+
 async function applySettings() {
   const reading = (await orca.settings.get()) as Reading
-  for (const [name, value] of Object.entries(readingStyle(reading))) document.documentElement.style.setProperty(name, value)
+  if (readingSettings.busy()) return
+
+  showReading(reading)
+  readingSettings.sync(reading)
   document.documentElement.dataset.lightTheme = reading.lightTheme
   document.documentElement.dataset.darkTheme = reading.darkTheme
 
   view.dispatch({ effects: refresh.of(null) })
-  view.requestMeasure()
 }
 
 orca.settings.onDidChange(applySettings)
@@ -134,7 +144,8 @@ control.innerHTML =
   '<button type="button" data-zoom="out" aria-label="Zoom out">−</button>' +
   '<button type="button" data-zoom="reset" class="zoom-value" aria-label="Reset zoom">100%</button>' +
   '<button type="button" data-zoom="in" aria-label="Zoom in">+</button>'
-document.body.append(control)
+control.prepend(readingSettings.button)
+document.body.append(control, readingSettings.panel)
 const label = control.querySelector('.zoom-value') as HTMLElement
 
 function readZoom(): number {

@@ -3,7 +3,34 @@ import { fontStack, type Reading } from './settings'
 
 type FontKey = 'bodyFont' | 'codeFont'
 type SpacingKey = 'letterSpacing' | 'lineHeight' | 'paragraphSpacing'
-type Save = (key: FontKey | SpacingKey, value: string | number) => Promise<void>
+type ThemeKey = 'lightTheme' | 'darkTheme'
+type Save = (key: ThemeKey | FontKey | SpacingKey, value: string | number) => Promise<void>
+
+// 값과 이름은 orca-plugin.json과 같아야 한다. 색은 reader.css에 있다.
+const THEME_FIELDS = [
+  {
+    key: 'lightTheme',
+    title: '테마 (라이트 모드)',
+    themes: {
+      orca: 'Orca 따르기',
+      'github-light': 'GitHub Light',
+      sepia: 'Sepia',
+      'solarized-light': 'Solarized Light',
+      'catppuccin-latte': 'Catppuccin Latte'
+    }
+  },
+  {
+    key: 'darkTheme',
+    title: '테마 (다크 모드)',
+    themes: {
+      orca: 'Orca 따르기',
+      'github-dark': 'GitHub Dark',
+      nord: 'Nord',
+      dracula: 'Dracula',
+      'catppuccin-mocha': 'Catppuccin Mocha'
+    }
+  }
+] as const
 
 const FONT_FIELDS = [
   { key: 'bodyFont', title: '본문 글꼴', fonts: BODY_FONTS, fallback: 'var(--body-default)' },
@@ -16,6 +43,22 @@ const SPACING_FIELDS = [
   { key: 'lineHeight', title: '줄 간격', min: 1.2, max: 2.4, step: 0.05, unit: '' },
   { key: 'paragraphSpacing', title: '문단 간격', min: 0.3, max: 1.5, step: 0.1, unit: '' }
 ] as const
+
+function themeField(field: (typeof THEME_FIELDS)[number], save: Save) {
+  const row = document.createElement('div')
+  row.className = `reading-theme reading-${field.key}`
+  row.innerHTML = `<label for="${field.key}">${field.title}</label><select id="${field.key}" autofocus></select>`
+  const select = row.querySelector('select')!
+  select.append(...Object.entries(field.themes).map(([value, label]) => new Option(label, value)))
+  select.addEventListener('change', () => save(field.key, select.value))
+
+  return {
+    row,
+    sync(reading: Reading) {
+      select.value = reading[field.key]
+    }
+  }
+}
 
 function fontField(field: (typeof FONT_FIELDS)[number], save: Save) {
   const row = document.createElement('div')
@@ -35,7 +78,7 @@ function fontField(field: (typeof FONT_FIELDS)[number], save: Save) {
 
   function highlight(next: number) {
     active = next
-    for (const [index, option] of [...list.children].entries()) option.setAttribute('aria-selected', String(index === active))
+    for (const [index, option] of Array.from(list.children).entries()) option.setAttribute('aria-selected', String(index === active))
     list.children[active].scrollIntoView({ block: 'nearest' })
     input.setAttribute('aria-activedescendant', list.children[active].id)
   }
@@ -97,7 +140,7 @@ function fontField(field: (typeof FONT_FIELDS)[number], save: Save) {
   })
   list.addEventListener('mousedown', (event) => event.preventDefault())
   list.addEventListener('click', (event) => {
-    const index = [...list.children].indexOf(event.target as Element)
+    const index = Array.from(list.children).indexOf(event.target as Element)
     if (index >= 0) choose(index)
   })
 
@@ -166,10 +209,10 @@ export function readingPanel(show: (reading: Reading) => void, reload: () => Pro
     show(current)
   }
 
+  const themes = THEME_FIELDS.map((field) => themeField(field, save))
   const fonts = FONT_FIELDS.map((field) => fontField(field, save))
   const spacings = SPACING_FIELDS.map((field) => spacingField(field, preview, save))
-  panel.append(...[...fonts, ...spacings].map((field) => field.row), error)
-  panel.querySelector('input')!.autofocus = true
+  panel.append(...[...themes, ...fonts, ...spacings].map((field) => field.row), error)
 
   const button = document.createElement('button')
   button.type = 'button'
@@ -179,6 +222,8 @@ export function readingPanel(show: (reading: Reading) => void, reload: () => Pro
 
   panel.addEventListener('beforetoggle', async (event) => {
     if ((event as ToggleEvent).newState !== 'open') return
+    error.textContent = ''
+
     // 내장 글꼴은 불러온 뒤에야 폭을 잴 수 있다.
     await document.fonts.load("16px 'JetBrains Mono'")
     for (const font of fonts) font.detect()
@@ -191,7 +236,7 @@ export function readingPanel(show: (reading: Reading) => void, reload: () => Pro
     busy: () => saving > 0 || panel.querySelector('input[type="range"]:active') !== null,
     sync(reading: Reading) {
       current = reading
-      for (const field of [...fonts, ...spacings]) field.sync(reading)
+      for (const field of [...themes, ...fonts, ...spacings]) field.sync(reading)
     }
   }
 }

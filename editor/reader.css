@@ -682,6 +682,103 @@ figure.code pre {
   color: var(--muted);
 }
 
+.reading-panel {
+  position: fixed;
+  inset: 48px 14px auto auto;
+  width: min(300px, calc(100vw - 28px));
+  max-height: calc(100vh - 62px);
+  margin: 0;
+  padding: 14px 16px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font: 13px/1.4 var(--body-default);
+}
+
+.reading-font {
+  position: relative;
+}
+
+.reading-theme,
+.reading-font {
+  margin-bottom: 12px;
+}
+
+html.light .reading-darkTheme,
+html:not(.light) .reading-lightTheme {
+  display: none;
+}
+
+.reading-theme select,
+.reading-font input {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.reading-font input::placeholder {
+  color: var(--muted);
+}
+
+.reading-font ul {
+  position: absolute;
+  z-index: 1;
+  inset: 100% 0 auto;
+  max-height: 200px;
+  margin: 4px 0 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--bg);
+  list-style: none;
+}
+
+.reading-font li {
+  padding: 5px 8px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.reading-font li:hover {
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.reading-font li[aria-selected='true'] {
+  background: color-mix(in srgb, var(--fg) 16%, transparent);
+}
+
+.reading-spacing {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-bottom: 8px;
+}
+
+.reading-spacing output {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.reading-spacing input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 6px 0;
+  accent-color: var(--blue);
+}
+
+.reading-panel p {
+  margin: 0;
+  color: var(--pink);
+}
+
 .doc .cm-editor .cm-panels {
   border: 1px solid var(--border);
   border-radius: var(--radius);
