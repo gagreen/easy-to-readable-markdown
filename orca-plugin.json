@@ -1,0 +1,131 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "easy-to-readable-markdown",
+  "name": "Easy to Readable Markdown",
+  "version": "0.1.0",
+  "description": "Markdown을 읽기 편한 화면으로 보면서 그 자리에서 편집합니다. .md 파일을 열고 보기 전환 버튼에서 선택하세요.",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "sandboxed-ui",
+  "pluginApi": 1,
+  "contributes": {
+    "customEditors": [
+      {
+        "id": "easy-to-readable-markdown",
+        "title": "Easy to Readable Markdown",
+        "extensions": [
+          ".md",
+          ".markdown"
+        ],
+        "entry": "editor/index.html",
+        "frame": "isolated"
+      }
+    ],
+    "settings": [
+      {
+        "key": "bodyFont",
+        "title": "본문 글꼴",
+        "description": "이 Mac에 설치된 글꼴 이름. 쉼표로 여러 개를 넣으면 앞에서부터 있는 글꼴을 씁니다. 비우면 Apple SD Gothic Neo를 씁니다.",
+        "type": "string",
+        "default": "",
+        "maxLength": 200,
+        "placeholder": "Pretendard"
+      },
+      {
+        "key": "codeFont",
+        "title": "코드 글꼴",
+        "description": "이 Mac에 설치된 글꼴 이름. 비우면 JetBrains Mono를 씁니다.",
+        "type": "string",
+        "default": "",
+        "maxLength": 200,
+        "placeholder": "D2Coding"
+      },
+      {
+        "key": "lineHeight",
+        "title": "줄 간격",
+        "description": "글자 크기의 배수. 코드 블록에는 적용하지 않습니다.",
+        "type": "number",
+        "default": 1.75,
+        "minimum": 1.2,
+        "maximum": 2.4
+      },
+      {
+        "key": "letterSpacing",
+        "title": "자간(em)",
+        "description": "글자 크기의 배수. 0이 글꼴의 기본 간격이고, 음수면 좁아집니다. 코드와 다이어그램에는 적용하지 않습니다.",
+        "type": "number",
+        "default": 0,
+        "minimum": -0.05,
+        "maximum": 0.1
+      },
+      {
+        "key": "paragraphSpacing",
+        "title": "문단 간격",
+        "description": "문단 사이 빈 줄의 높이. 보통 줄 높이의 배수입니다.",
+        "type": "number",
+        "default": 0.6,
+        "minimum": 0.3,
+        "maximum": 1.5
+      },
+      {
+        "key": "contentWidth",
+        "title": "본문 폭(px)",
+        "description": "배율 100%일 때의 폭입니다.",
+        "type": "integer",
+        "default": 760,
+        "minimum": 480,
+        "maximum": 1400
+      },
+      {
+        "key": "lightTheme",
+        "title": "라이트 테마",
+        "description": "Orca가 라이트 모드일 때 쓰는 색입니다.",
+        "type": "string",
+        "default": "orca",
+        "enum": [
+          "orca",
+          "github-light",
+          "sepia",
+          "solarized-light",
+          "catppuccin-latte"
+        ],
+        "enumLabels": [
+          "Orca 따르기",
+          "GitHub Light",
+          "Sepia",
+          "Solarized Light",
+          "Catppuccin Latte"
+        ]
+      },
+      {
+        "key": "darkTheme",
+        "title": "다크 테마",
+        "description": "Orca가 다크 모드일 때 쓰는 색입니다.",
+        "type": "string",
+        "default": "orca",
+        "enum": [
+          "orca",
+          "github-dark",
+          "nord",
+          "dracula",
+          "catppuccin-mocha"
+        ],
+        "enumLabels": [
+          "Orca 따르기",
+          "GitHub Dark",
+          "Nord",
+          "Dracula",
+          "Catppuccin Mocha"
+        ]
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    }
+  ]
+}
