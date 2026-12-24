@@ -23,6 +23,7 @@ import { changedRegion, mergeText } from './merge'
 import { readingPanel } from './panel'
 import { readingStyle, type Reading } from './settings'
 import { addTableRow } from './table'
+import { tableKeymap } from './table-widget'
 
 const ZOOM_KEY = 'reader.zoom'
 const ZOOM_MIN = 0.6
@@ -76,7 +77,7 @@ const view = new EditorView({
       drawSelection(),
       EditorView.lineWrapping,
       markdown({ base: markdownLanguage, addKeymap: false }),
-      keymap.of([{ key: 'Enter', run: addTableRow }, ...findKeymap, ...markdownKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
+      keymap.of([{ key: 'Enter', run: addTableRow }, ...tableKeymap, ...findKeymap, ...markdownKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
       search({ top: true, scrollToMatch: (range: any) => EditorView.scrollIntoView(range, { y: 'center' }) }),
       EditorState.phrases.of(searchPhrases),
       syntaxHighlighting(markdownStyle),

@@ -11,7 +11,9 @@ export function escapeHtml(text: string): string {
 const md = markdownit({ html: false, linkify: true, typographer: true })
 
 export function renderTable(source: string): string {
-  return `<div class="table-wrap">${markLatin(md.render(source).trim())}</div>`
+  // 인용문이나 목록 안의 표는 줄마다 `>`나 들여쓰기가 남아 있으면 표로 해석되지 않는다.
+  const rows = source.replace(/^[ \t>]+/gm, '')
+  return `<div class="table-wrap">${markLatin(md.render(rows).trim())}</div>`
 }
 
 function highlight(code: string, lang: string): string {

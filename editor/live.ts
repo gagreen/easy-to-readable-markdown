@@ -1,6 +1,8 @@
 import { Decoration, EditorView, StateEffect, StateField, WidgetType, ensureSyntaxTree, searchPanelOpen, syntaxTree } from '../lib/codemirror.mjs'
 import { latinSpacing } from './latin'
-import { cachedDiagram, diagramTheme, renderCode, renderDiagram, renderFrontMatter, renderTable } from './render'
+import { cachedDiagram, diagramTheme, renderCode, renderDiagram, renderFrontMatter } from './render'
+import { tableRows } from './table'
+import { TableWidget } from './table-widget'
 
 const CALLOUTS: Record<string, { label: string; icon: string }> = {
   note: { label: 'Note', icon: 'ℹ' },
@@ -374,7 +376,7 @@ function build(state: any, focused: boolean) {
         }
         case 'Table': {
           if (touches(from, to)) eachLine(from, to, () => 'cm-code-line cm-table-line')
-          else block(from, to, new BlockWidget(renderTable(doc.sliceString(from, to)), 'table'))
+          else block(from, to, new TableWidget(doc.sliceString(from, to), tableRows(state, node).map((row) => row.cells.map((cell) => cell.text))))
           return false
         }
       }
