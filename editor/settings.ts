@@ -12,12 +12,19 @@ export type Reading = {
   darkTheme: string
 }
 
-// Orca는 현재 모드의 색만 넘겨주므로, 반대 모드로 고정하면 'orca' 대신 GitHub 테마를 쓴다.
+// 저장된 'orca'는 'default'와 같은 뜻이다. Orca는 선택지에 없는 저장값도 그대로 돌려준다.
+export function normalizeReading(stored: Reading): Reading {
+  const theme = (value: string) => (value === 'orca' ? 'default' : value)
+
+  return { ...stored, lightTheme: theme(stored.lightTheme), darkTheme: theme(stored.darkTheme) }
+}
+
+// Orca는 현재 모드의 색만 넘겨주므로, 반대 모드로 고정하면 'default' 대신 GitHub 테마를 쓴다.
 export function resolveTheme(reading: Reading, orcaMode: Mode): { mode: Mode; theme: string } {
   const mode = reading.colorMode === 'system' ? orcaMode : reading.colorMode
   const theme = mode === 'light' ? reading.lightTheme : reading.darkTheme
 
-  return { mode, theme: theme === 'orca' && mode !== orcaMode ? `github-${mode}` : theme }
+  return { mode, theme: theme === 'default' && mode !== orcaMode ? `github-${mode}` : theme }
 }
 
 // 비어 있거나 설치되지 않은 글꼴이면 CSS가 뒤의 기본 글꼴로 넘어간다.

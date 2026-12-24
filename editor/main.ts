@@ -21,7 +21,7 @@ import {
 import { livePreview, refresh } from './live'
 import { changedRegion, mergeText } from './merge'
 import { readingPanel } from './panel'
-import { readingStyle, resolveTheme, type Mode, type Reading } from './settings'
+import { normalizeReading, readingStyle, resolveTheme, type Mode, type Reading } from './settings'
 import { addTableRow } from './table'
 import { tableKeymap } from './table-widget'
 
@@ -144,7 +144,7 @@ function showReading(reading: Reading) {
 const readingSettings = readingPanel(showReading, applySettings)
 
 async function applySettings() {
-  const reading = (await orca.settings.get()) as Reading
+  const reading = normalizeReading((await orca.settings.get()) as Reading)
   if (readingSettings.busy()) return
 
   showReading(reading)

@@ -12,8 +12,8 @@ Orca의 플러그인 설정 화면에 선택 상자 두 개를 넣는다. 바꾸
 
 | 설정 | 키 | 기본값 | 선택지 |
 |---|---|---|---|
-| 라이트 테마 | `lightTheme` | `orca` (Orca 따르기) | GitHub Light, Sepia, Solarized Light, Catppuccin Latte |
-| 다크 테마 | `darkTheme` | `orca` (Orca 따르기) | GitHub Dark, Nord, Dracula, Catppuccin Mocha |
+| 라이트 테마 | `lightTheme` | `default` (Orca 따르기) | GitHub Light, Sepia, Solarized Light, Catppuccin Latte |
+| 다크 테마 | `darkTheme` | `default` (Orca 따르기) | GitHub Dark, Nord, Dracula, Catppuccin Mocha |
 
 기본값이면 화면이 지금과 같다.
 
@@ -67,7 +67,7 @@ Orca의 플러그인 설정 화면에 선택 상자 두 개를 넣는다. 바꾸
 - `editor/reader.css`: 테마 8개의 변수 값 추가. `html.light[data-light-theme='…']`, `html:not(.light)[data-dark-theme='…']`로 구분
 - `docs/plans/readable-markdown-editor.md`: "테마 선택 메뉴는 없앤다", "테마 모음"을 만들지 않는다는 내용을 이 계획에 맞게 수정
 
-`orca` 값에는 맞는 CSS 규칙이 없으므로 지금의 Orca 색이 그대로 쓰인다.
+`default` 값에는 맞는 CSS 규칙이 없으므로 지금의 Orca 색이 그대로 쓰인다.
 
 ## 만들지 않는 것
 
@@ -91,7 +91,7 @@ Orca의 플러그인 설정 화면에 선택 상자 두 개를 넣는다. 바꾸
 
 상태: 구현됨. 읽기 설정 창에서 고른 테마가 표, 코드, 알림 블록, 다이어그램에 반영되는 것은 Orca API를 흉내 낸 Chrome에서 확인함. Orca 앱과 Orca 설정 화면에서는 확인하지 못함.
 
-라이트 4개, 다크 6개를 추가한다. "Orca 따르기"를 포함해 라이트 9개, 다크 11개가 된다. 기본값은 그대로 `orca`다.
+라이트 4개, 다크 6개를 추가한다. "Orca 따르기"를 포함해 라이트 9개, 다크 11개가 된다. 기본값은 그대로 `default`(Orca 따르기)다.
 
 `*`는 명암비를 맞추려고 원래 색의 밝기를 바꾼 값이다. 계산 방법과 기준(4.5:1)은 위 "색상값" 절과 같다.
 

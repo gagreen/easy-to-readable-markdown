@@ -37,7 +37,7 @@ test('테마 선택지가 설정 화면, 읽기 설정 창, CSS에서 일치한�
     if (key === 'colorMode') continue
 
     const named = cssThemes.filter(({ mode }) => `${mode}Theme` === key).map(({ name }) => name)
-    assert.deepEqual(['orca', ...named], setting.enum)
+    assert.deepEqual(['default', ...named], setting.enum)
   }
 })
 

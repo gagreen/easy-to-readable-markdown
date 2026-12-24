@@ -1,5 +1,5 @@
 import { assert, test } from 'orca/testing'
-import { fontStack, readingStyle, resolveTheme, type Reading } from './settings'
+import { fontStack, normalizeReading, readingStyle, resolveTheme, type Reading } from './settings'
 
 test('빈 글꼴 이름은 기본 글꼴만 쓴다', () => {
   assert.equal(fontStack('  ', 'sans-serif'), 'sans-serif')
@@ -18,8 +18,8 @@ test('설정값을 CSS 변수로 바꾼다', () => {
     paragraphSpacing: 0.8,
     contentWidth: 760,
     colorMode: 'system',
-    lightTheme: 'orca',
-    darkTheme: 'orca'
+    lightTheme: 'default',
+    darkTheme: 'default'
   }
 
   assert.deepEqual(readingStyle(reading), {
@@ -33,17 +33,25 @@ test('설정값을 CSS 변수로 바꾼다', () => {
 })
 
 test('화면 모드에 따라 모드와 테마를 정한다', () => {
-  const reading = { colorMode: 'system', lightTheme: 'sepia', darkTheme: 'orca' } as Reading
+  const reading = { colorMode: 'system', lightTheme: 'sepia', darkTheme: 'default' } as Reading
 
   assert.deepEqual(resolveTheme(reading, 'light'), { mode: 'light', theme: 'sepia' })
-  assert.deepEqual(resolveTheme(reading, 'dark'), { mode: 'dark', theme: 'orca' })
+  assert.deepEqual(resolveTheme(reading, 'dark'), { mode: 'dark', theme: 'default' })
   assert.deepEqual(resolveTheme({ ...reading, colorMode: 'light' }, 'dark'), { mode: 'light', theme: 'sepia' })
-  assert.deepEqual(resolveTheme({ ...reading, colorMode: 'dark' }, 'dark'), { mode: 'dark', theme: 'orca' })
+  assert.deepEqual(resolveTheme({ ...reading, colorMode: 'dark' }, 'dark'), { mode: 'dark', theme: 'default' })
 })
 
 test('Orca와 다른 모드로 고정하면 Orca 색 대신 GitHub 테마를 쓴다', () => {
-  const reading = { colorMode: 'dark', lightTheme: 'orca', darkTheme: 'orca' } as Reading
+  const reading = { colorMode: 'dark', lightTheme: 'default', darkTheme: 'default' } as Reading
 
   assert.deepEqual(resolveTheme(reading, 'light'), { mode: 'dark', theme: 'github-dark' })
   assert.deepEqual(resolveTheme({ ...reading, colorMode: 'light' }, 'dark'), { mode: 'light', theme: 'github-light' })
+})
+
+test("저장된 'orca'는 'default'로 읽고 이름난 테마는 그대로 둔다", () => {
+  const stored = { colorMode: 'light', lightTheme: 'orca', darkTheme: 'nord' } as Reading
+  const reading = normalizeReading(stored)
+
+  assert.deepEqual(reading, { colorMode: 'light', lightTheme: 'default', darkTheme: 'nord' })
+  assert.deepEqual(resolveTheme(reading, 'dark'), { mode: 'light', theme: 'github-light' })
 })

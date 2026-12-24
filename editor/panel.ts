@@ -19,7 +19,7 @@ export const THEME_FIELDS = [
     key: 'lightTheme',
     title: '테마 (라이트 모드)',
     themes: {
-      orca: 'Orca 따르기',
+      default: 'Orca 따르기',
       'github-light': 'GitHub Light',
       sepia: 'Sepia',
       'solarized-light': 'Solarized Light',
@@ -34,7 +34,7 @@ export const THEME_FIELDS = [
     key: 'darkTheme',
     title: '테마 (다크 모드)',
     themes: {
-      orca: 'Orca 따르기',
+      default: 'Orca 따르기',
       'github-dark': 'GitHub Dark',
       nord: 'Nord',
       dracula: 'Dracula',

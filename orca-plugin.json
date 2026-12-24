@@ -101,9 +101,9 @@
         "title": "라이트 테마",
         "description": "화면이 라이트 모드일 때 쓰는 색입니다.",
         "type": "string",
-        "default": "orca",
+        "default": "default",
         "enum": [
-          "orca",
+          "default",
           "github-light",
           "sepia",
           "solarized-light",
@@ -130,9 +130,9 @@
         "title": "다크 테마",
         "description": "화면이 다크 모드일 때 쓰는 색입니다.",
         "type": "string",
-        "default": "orca",
+        "default": "default",
         "enum": [
-          "orca",
+          "default",
           "github-dark",
           "nord",
           "dracula",
