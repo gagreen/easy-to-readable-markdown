@@ -46,7 +46,7 @@
       {
         "key": "lineHeight",
         "title": "줄 간격",
-        "description": "글자 크기의 배수. 코드 블록에는 적용하지 않습니다.",
+        "description": "글자 크기의 배수. 한글이 없는 문단은 0.15 좁게 표시합니다. 코드 블록에는 적용하지 않습니다.",
         "type": "number",
         "default": 1.75,
         "minimum": 1.2,
@@ -55,9 +55,9 @@
       {
         "key": "letterSpacing",
         "title": "자간(em)",
-        "description": "글자 크기의 배수. 0이 글꼴의 기본 간격이고, 음수면 좁아집니다. 코드와 다이어그램에는 적용하지 않습니다.",
+        "description": "글자 크기의 배수. 0이 글꼴의 기본 간격이고, 음수면 좁아집니다. 영문은 0.01 넓게 표시합니다. 코드와 다이어그램에는 적용하지 않습니다.",
         "type": "number",
-        "default": 0,
+        "default": -0.01,
         "minimum": -0.05,
         "maximum": 0.1
       },

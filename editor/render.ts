@@ -1,3 +1,5 @@
+import { markLatin } from './latin'
+
 declare const markdownit: (options: object) => any
 declare const hljs: any
 declare const mermaid: any
@@ -9,7 +11,7 @@ export function escapeHtml(text: string): string {
 const md = markdownit({ html: false, linkify: true, typographer: true })
 
 export function renderTable(source: string): string {
-  return `<div class="table-wrap">${md.render(source).trim()}</div>`
+  return `<div class="table-wrap">${markLatin(md.render(source).trim())}</div>`
 }
 
 function highlight(code: string, lang: string): string {
@@ -37,7 +39,7 @@ export function renderFrontMatter(body: string): string {
     }
   }
   const cells = rows.map(([key, value]) => `<dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd>`).join('')
-  return `<dl class="front-matter">${cells}</dl>`
+  return `<dl class="front-matter">${markLatin(cells)}</dl>`
 }
 
 let mermaidReady: Promise<void> | null = null

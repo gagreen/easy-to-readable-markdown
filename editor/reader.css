@@ -234,9 +234,20 @@ body {
   overflow-wrap: anywhere;
 }
 
+/* 설정값은 한글 기준이다. 영문은 글꼴에 맞춰진 자간이 있어 덜 좁히고, 글자가 낮아 줄 간격을 줄인다. */
+.cm-latin {
+  letter-spacing: calc(var(--letter-spacing) + 0.01em);
+}
+
+.cm-latin-line {
+  line-height: max(1.2, calc(var(--line-height) - 0.15));
+}
+
 /* 코드의 열과 다이어그램의 글자 배치가 어긋나지 않게 자간을 뺀다. */
 .cm-code-line,
+.cm-code-line .cm-latin,
 .cm-inline-code,
+.cm-inline-code .cm-latin,
 .cm-block-diagram,
 .cm-content code,
 .cm-content pre {
@@ -253,6 +264,10 @@ body {
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: calc(var(--letter-spacing) - 0.01em);
+}
+
+.cm-h .cm-latin {
+  letter-spacing: var(--letter-spacing);
 }
 
 .cm-h1 {

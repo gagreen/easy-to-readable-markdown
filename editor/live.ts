@@ -1,4 +1,5 @@
 import { Decoration, EditorView, StateEffect, StateField, WidgetType, ensureSyntaxTree, searchPanelOpen, syntaxTree } from '../lib/codemirror.mjs'
+import { latinSpacing } from './latin'
 import { cachedDiagram, diagramTheme, renderCode, renderDiagram, renderFrontMatter, renderTable } from './render'
 
 const CALLOUTS: Record<string, { label: string; icon: string }> = {
@@ -417,6 +418,8 @@ const decorations = StateField.define<any>({
 
 export const livePreview = [
   focusField,
+  // decorations보다 앞에 둬야 안쪽 요소가 된다. 바깥이 되면 인라인 코드가 영문 경계마다 쪼개진다.
+  latinSpacing,
   decorations,
   EditorView.focusChangeEffect.of((_state: any, focusing: boolean) => setFocused.of(focusing))
 ]
