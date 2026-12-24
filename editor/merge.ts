@@ -12,13 +12,14 @@ export function changedRegion(base: string, text: string): Region {
   return { start, baseEnd, textEnd }
 }
 
-export function mergeText(base: string, outside: string, mine: string): string {
+// 양쪽이 같은 부분을 고쳤으면 null을 돌려준다.
+export function tryMerge(base: string, outside: string, mine: string): string | null {
   if (mine === base || outside === mine) return outside
   if (outside === base) return mine
   const a = changedRegion(base, mine)
   const b = changedRegion(base, outside)
   const [first, firstText, second, secondText] = a.baseEnd <= b.start ? [a, mine, b, outside] : [b, outside, a, mine]
-  if (first.baseEnd > second.start) return outside
+  if (first.baseEnd > second.start) return null
   return (
     base.slice(0, first.start) +
     firstText.slice(first.start, first.textEnd) +
@@ -26,4 +27,8 @@ export function mergeText(base: string, outside: string, mine: string): string {
     secondText.slice(second.start, second.textEnd) +
     base.slice(second.baseEnd)
   )
+}
+
+export function mergeText(base: string, outside: string, mine: string): string {
+  return tryMerge(base, outside, mine) ?? outside
 }

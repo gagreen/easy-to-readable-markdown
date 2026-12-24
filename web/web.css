@@ -1,0 +1,95 @@
+[hidden] {
+  display: none !important;
+}
+
+#start {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 22vh 24px 0;
+}
+
+#start h1 {
+  margin: 0;
+  font-size: 1.5em;
+}
+
+#start p {
+  color: var(--muted);
+}
+
+#start button,
+#bar button,
+#notice button {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+#start button:hover,
+#bar button:hover,
+#notice button:hover {
+  background: color-mix(in srgb, var(--fg) 8%, var(--surface));
+}
+
+#bar {
+  position: fixed;
+  top: 10px;
+  left: 14px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 230px);
+  padding: 3px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font: 12px/1.4 var(--body-default);
+  white-space: nowrap;
+}
+
+#bar button {
+  padding: 2px 10px;
+}
+
+#bar a {
+  color: var(--link);
+}
+
+#name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#state {
+  color: var(--muted);
+}
+
+#notice {
+  position: fixed;
+  top: 48px;
+  left: 14px;
+  z-index: 10;
+  width: min(360px, calc(100vw - 28px));
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font: 13px/1.5 var(--body-default);
+}
+
+#notice:empty {
+  display: none;
+}
+
+#notice p {
+  margin: 0 0 8px;
+}
+
+#notice button {
+  margin: 0 6px 6px 0;
+}

@@ -1,5 +1,5 @@
 import { assert, mockEditorHost, test } from 'orca/testing'
-import { mergeText } from './merge'
+import { mergeText, tryMerge } from './merge'
 
 const base = '# 제목\n\n첫 문단\n\n둘째 문단\n'
 
@@ -12,8 +12,10 @@ test('서로 다른 부분의 변경은 둘 다 남긴다', () => {
 
 test('같은 부분을 함께 고치면 외부 변경이 남는다', () => {
   const outside = base.replace('첫 문단', '외부')
+  const mine = base.replace('첫 문단', '내부')
 
-  assert.equal(mergeText(base, outside, base.replace('첫 문단', '내부')), outside)
+  assert.equal(mergeText(base, outside, mine), outside)
+  assert.equal(tryMerge(base, outside, mine), null)
 })
 
 test('저장 전에 들어온 외부 변경을 합쳐서 보낸다', async () => {

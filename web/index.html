@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width" />
+    <title>Easy to Readable Markdown</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="reader.css" />
+    <link rel="stylesheet" href="web.css" />
+    <script src="../lib/markdown-it.min.js"></script>
+    <script src="../lib/highlight.min.js"></script>
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <section id="start">
+      <h1>Easy to Readable Markdown</h1>
+      <p>Markdown을 읽기 편한 화면으로 보면서 그 자리에서 편집합니다.<br />파일은 브라우저 안에서만 처리하고 서버로 보내지 않습니다.</p>
+      <button type="button" id="open">파일 열기</button>
+      <button type="button" id="new">새 문서</button>
+      <input type="file" id="file" accept=".md,.markdown" hidden />
+    </section>
+
+    <header id="bar" hidden>
+      <span id="name"></span>
+      <span id="state" role="status"></span>
+      <button type="button" id="save">저장</button>
+      <a href="./" target="_blank" rel="noopener">새 탭</a>
+    </header>
+    <main id="doc" class="doc" hidden></main>
+    <div id="notice" role="alert"></div>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 # 웹과 VS Code 지원 계획
 
-상태: 구현 전. 웹을 GitHub Pages에 공개하기로 정함. 공개 방법은 검토 대기 중. 화면 모드와 테마 10개가 추가된 소스를 기준으로 다시 썼다.
+상태: 순서의 1~3번(테마 저장값, 웹, 로컬 확인) 구현됨. 실제 파일 선택 창과 Safari의 실제 내려받기, Orca 앱 화면에서는 확인하지 못함. GitHub Pages 공개와 VS Code는 시작 전.
 
 ## 목표
 
@@ -36,13 +36,13 @@
 - Orca에서는 지금처럼 "Orca 따르기", VS Code에서는 "VS Code 따르기"로 표시한다.
 - **웹에는 이 선택지를 두지 않는다.** 웹에는 따라갈 앱의 색이 없고, 지금의 기본색은 다크용이라 라이트 모드에서 배경이 어둡게 나온다. 웹의 기본 테마는 GitHub Light와 GitHub Dark로 한다.
 - 이름난 테마를 고른 저장값은 바뀌지 않는다.
-- 예전에 `orca`를 직접 골라 저장한 경우 Orca가 어떤 값을 돌려주는지는 확인하지 못했다. `orca`를 그대로 돌려주면 읽을 때 `default`로 바꾼다. 바꾸지 않으면 선택 상자가 비고, 고정한 모드가 Orca와 다를 때 GitHub 테마로 대체되지 않는다.
+- Orca(1.4.321)는 예전에 저장한 `orca`를 선택지에 없어도 그대로 돌려준다. 그래서 읽을 때 `default`로 바꾼다. 바꾸지 않으면 선택 상자가 비고, 고정한 모드가 Orca와 다를 때 GitHub 테마로 대체되지 않는다.
 
 고치는 파일:
 
 - `orca-plugin.json`: 두 설정의 기본값과 선택지
 - `editor/panel.ts`: 선택지 값
-- `editor/settings.ts`: `resolveTheme`의 대체 조건
+- `editor/settings.ts`, `editor/main.ts`: `resolveTheme`의 대체 조건, 저장된 `orca`를 `default`로 읽기
 - `editor/settings.test.ts`, `editor/themes.test.ts`: `orca`를 쓰는 검사
 - `docs/plans/reading-themes.md`, `docs/plans/color-mode.md`: 저장값 설명
 
@@ -57,7 +57,7 @@
 
 ### 열기와 저장
 
-- `showOpenFilePicker`를 지원하는 Chromium 계열에서는 원본에 바로 저장한다. 나머지는 파일 선택으로 열고 내려받기로 저장한다.
+- `showOpenFilePicker`를 지원하는 Chromium 계열에서는 원본에 바로 저장한다. 나머지는 파일 선택으로 열고 내려받기로 저장한다. 내려받기를 취소해도 페이지는 알 수 없으므로, 사용자가 "저장 확인"을 누르기 전에는 저장 안 됨으로 둔다.
 - 저장 권한은 처음 저장할 때 요청한다. 거부하면 변경 내용을 그대로 두고 알린다.
 - 저장 직전에 파일을 다시 읽는다. 밖에서 바뀌었고 겹치지 않으면 합쳐서 저장한다.
 - 겹치면 저장을 멈추고 "다른 이름으로 저장", "덮어쓰기", "디스크 내용 불러오기" 중에서 고르게 한다. 지금의 `mergeText`는 겹칠 때 내 변경을 버리므로, 겹침을 알려 주는 함수를 `merge.ts`에서 나눠 쓴다. Orca에서 쓰는 `mergeText`의 결과는 바뀌지 않는다.
@@ -75,7 +75,7 @@
 
 - 브라우저는 TypeScript를 실행하지 못하므로 빌드가 필요하다. 기존 `scripts/build-codemirror.sh`처럼 `npx esbuild`를 쓰고, `package.json`은 만들지 않는다.
 - 결과물은 `dist/web/`에 만들고 커밋하지 않는다. `lib/`, `fonts/`, `reader.css`, 라이선스 고지를 함께 넣는다.
-- 하위 경로에 올려도 글꼴과 Mermaid를 찾을 수 있게 상대 경로를 유지한다.
+- 하위 경로에 올려도 글꼴과 Mermaid를 찾을 수 있게 상대 경로를 유지한다. 편집기가 `../lib`를 찾으므로 화면은 `dist/web/editor/`에 두고, 첫 주소에서 그곳으로 넘긴다.
 
 ### GitHub Pages 공개
 
@@ -90,16 +90,16 @@
 새로 만드는 파일:
 
 - `web/index.html`, `web/web.css`: 시작 화면, 저장 표시줄, 충돌 안내
-- `web/main.ts`: 웹용 `orca` 객체를 만들고 편집기를 시작
+- `web/main.ts`: 웹용 `orca` 객체를 만들고 편집기를 시작. 읽기 설정 창에서 `default` 선택지를 뺀다
 - `web/file.ts`: 읽기, 줄바꿈·BOM 보존, 저장, 충돌 판단
-- `web/file.test.ts`: 위 로직의 테스트
+- `web/settings.ts`: `localStorage` 설정과 웹 기본값, `default` 선택지 제외
+- `web/file.test.ts`: 파일과 설정 로직의 테스트
 - `scripts/build-web.sh`: 빌드
 - `.github/workflows/pages.yml`: 빌드와 공개
 
 고치는 파일:
 
 - `editor/merge.ts`, `editor/merge.test.ts`: 겹침을 알려 주는 함수 분리
-- `editor/panel.ts`: 웹에서 `default` 선택지 숨김
 - `.gitignore`: `dist/` 추가
 - `tsconfig.json`: `web` 추가
 
@@ -157,10 +157,7 @@
 
 ## 결정할 점
 
-1. **GitHub Pages에 공개하는 방법**. 무료 계정의 비공개 저장소에서는 Pages를 쓸 수 없는 것으로 알고 있으나, 이번에 읽은 문서와 계정 정보로는 확인하지 못했다. 로컬에서 웹을 만드는 작업은 막지 않는다.
-   1. 이 저장소를 공개로 전환 (추천). 소스, 계획 문서, 커밋 이력이 모두 공개되므로 전환 전에 비밀 정보와 개인정보를 검사한다.
-   2. 비공개를 유지하고 Pages를 지원하는 유료 요금제 사용
-   3. 비공개를 유지하고 빌드 결과물만 별도 공개 저장소에 올리기
+1. **GitHub Pages에 공개하는 방법**: 이 저장소를 공개로 전환하기로 정했다. 소스, 계획 문서, 커밋 이력이 모두 공개되므로 전환 전에 비밀 정보와 개인정보를 검사한다.
 2. **VS Code에서 여는 방식** (웹 작업을 막지 않으므로 나중에 정해도 된다)
    1. 필요할 때 골라서 열기 (추천)
    2. `.md`를 항상 이 편집기로 열기

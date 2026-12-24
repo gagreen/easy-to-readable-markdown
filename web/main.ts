@@ -1,0 +1,213 @@
+import { resolveTheme } from '../editor/settings'
+import { OpenDocument, encode, read, type Handle } from './file'
+import { getSettings, onSettingsChange, setSetting } from './settings'
+
+type PickerWindow = {
+  showOpenFilePicker?(options: object): Promise<Handle[]>
+  showSaveFilePicker?(options: object): Promise<Handle>
+}
+
+const pickers = window as PickerWindow
+const FILE_TYPES = { types: [{ description: 'Markdown', accept: { 'text/markdown': ['.md', '.markdown'] } }] }
+
+const html = document.documentElement
+const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+const start = element('start')
+const input = element<HTMLInputElement>('file')
+const notice = element('notice')
+
+const lightQuery = matchMedia('(prefers-color-scheme: light)')
+const systemMode = () => (lightQuery.matches ? 'light' : 'dark')
+
+let current: OpenDocument | undefined
+let showInEditor = (_text: string) => {}
+let busy = false
+
+function say(message = '', actions: Record<string, () => Promise<void>> = {}) {
+  notice.replaceChildren()
+  if (!message) return
+
+  const text = document.createElement('p')
+  text.textContent = message
+  const buttons = Object.entries({ ...actions, 닫기: async () => say() }).map(([label, action]) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = label
+    button.addEventListener('click', () => run(action))
+    return button
+  })
+  notice.append(text, ...buttons)
+}
+
+// 저장과 불러오기가 겹쳐 실행되지 않게 한다.
+async function run(action: () => Promise<void>) {
+  if (busy) return
+  busy = true
+  try {
+    await action()
+  } catch (error) {
+    // 파일 선택 창을 닫은 경우다.
+    if ((error as Error).name !== 'AbortError') {
+      const reason = `${(error as Error).name}: ${(error as Error).message}`
+      if (current) say(`저장하거나 불러오지 못했습니다. 편집한 내용은 그대로 있습니다. (${reason})`, { '다른 이름으로 저장': saveAs })
+      else say(`파일을 열지 못했습니다. (${reason})`)
+    }
+  } finally {
+    busy = false
+    showState()
+  }
+}
+
+function showState() {
+  if (!current) return
+  element('name').textContent = element('name').title = current.name
+  element('state').textContent = current.dirty ? '저장 안 됨' : current.handle ? '저장됨' : ''
+  document.title = `${current.dirty ? '● ' : ''}${current.name}`
+}
+
+async function saveAs() {
+  if (pickers.showSaveFilePicker) {
+    await current!.writeTo(await pickers.showSaveFilePicker({ ...FILE_TYPES, suggestedName: current!.name }))
+    return say()
+  }
+
+  const link = document.createElement('a')
+  // 형식을 text로 알리면 브라우저가 파일 이름에 .txt를 붙일 수 있다.
+  const text = current!.text
+  link.href = URL.createObjectURL(new Blob([encode(text, current!.format)], { type: 'application/octet-stream' }))
+  link.download = current!.name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+  // 내려받기를 취소하거나 막아도 페이지는 알 수 없으므로, 확인받기 전에는 저장된 것으로 보지 않는다.
+  say('내려받기를 시작했습니다. 원본 파일은 바뀌지 않습니다. 내려받은 파일이 있으면 "저장 확인"을 누르세요.', {
+    '저장 확인': async () => {
+      current!.base = text
+      say()
+    }
+  })
+}
+
+async function overwrite() {
+  await current!.writeTo(current!.handle!)
+  say()
+}
+
+async function reload() {
+  if (await current!.reload()) say()
+  else say('디스크의 파일이 UTF-8이 아니어서 불러오지 않았습니다.', { '다른 이름으로 저장': saveAs, 덮어쓰기: overwrite })
+}
+
+async function save() {
+  if (!current!.handle) return saveAs()
+
+  const result = await current!.save()
+  if (result === 'saved') say()
+  else if (result === 'merged') say('밖에서 바뀐 내용을 합쳐서 저장했습니다.')
+  else if (result === 'denied') say('저장 권한이 없어 저장하지 않았습니다. 편집한 내용은 그대로 있습니다.', { '다른 이름으로 저장': saveAs })
+  else if (result === 'not-utf8') {
+    say('파일이 밖에서 UTF-8이 아닌 형식으로 바뀌어 저장하지 않았습니다.', { '다른 이름으로 저장': saveAs, 덮어쓰기: overwrite })
+  } else {
+    say('같은 부분이 밖에서도 바뀌어 저장하지 않았습니다. 남길 내용을 고르세요.', {
+      '다른 이름으로 저장': saveAs,
+      덮어쓰기: overwrite,
+      '디스크 내용 불러오기': reload
+    })
+  }
+}
+
+function openExternal(url: string) {
+  if (/^(https?|mailto):/i.test(url)) window.open(url, '_blank', 'noopener,noreferrer')
+}
+
+async function edit(opened: OpenDocument) {
+  current = opened
+  start.hidden = true
+  element('bar').hidden = element('doc').hidden = false
+  showState()
+
+  // 편집기는 시작할 때 이 클래스를 시스템의 모드로 읽는다.
+  html.classList.remove('light', 'dark')
+  html.classList.add(systemMode())
+  Object.assign(globalThis, {
+    orca: {
+      document: {
+        session: async () => ({
+          value: opened.text,
+          readOnly: false,
+          change(text: string) {
+            opened.text = text
+            showState()
+          },
+          onReplace(show: (text: string) => void) {
+            showInEditor = show
+          }
+        })
+      },
+      settings: { get: async () => getSettings(), set: setSetting, onDidChange: onSettingsChange },
+      shell: { openExternal },
+      on(_event: 'theme', listener: (theme: { colorScheme: string }) => void) {
+        lightQuery.addEventListener('change', () => listener({ colorScheme: systemMode() }))
+      }
+    }
+  })
+  await import('../editor/main')
+  document.querySelectorAll('.reading-panel option[value="default"]').forEach((option) => option.remove())
+}
+
+async function open(file: File, handle: Handle | null) {
+  const opened = await read(file)
+  if (!opened) return say('UTF-8 파일이 아니어서 열지 않았습니다.')
+
+  say(opened.mixed ? '줄바꿈 형식이 섞인 파일입니다. 저장하면 가장 많이 쓰인 형식으로 통일됩니다.' : '')
+  await edit(new OpenDocument(file.name, handle, opened, (text) => showInEditor(text)))
+}
+
+element('open').addEventListener('click', () => {
+  if (!pickers.showOpenFilePicker) return input.click()
+  run(async () => {
+    const [handle] = await pickers.showOpenFilePicker!(FILE_TYPES)
+    await open((await handle.getFile()) as File, handle)
+  })
+})
+input.addEventListener('change', () => {
+  const file = input.files?.[0]
+  input.value = ''
+  if (file) run(() => open(file, null))
+})
+element('new').addEventListener('click', () =>
+  run(() => edit(new OpenDocument('새 문서.md', null, { text: '', format: { bom: false, newline: '\n' } }, (text) => showInEditor(text))))
+)
+element('save').addEventListener('click', () => run(save))
+
+addEventListener(
+  'keydown',
+  (event) => {
+    // 한글 입력 상태의 Safari는 S를 ㄴ으로 알릴 수 있다.
+    if (!current || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || !['s', 'S', 'ㄴ'].includes(event.key)) return
+    event.preventDefault()
+    if (!event.repeat) run(save)
+  },
+  { capture: true }
+)
+
+addEventListener('beforeunload', (event) => {
+  if (current?.dirty) event.preventDefault()
+})
+
+// 표와 다이어그램 안의 링크는 실제 <a>라서, 막지 않으면 편집 중인 화면이 그 주소로 바뀐다.
+for (const type of ['click', 'auxclick']) {
+  element('doc').addEventListener(
+    type,
+    (event) => {
+      const link = (event.target as Element).closest('a')
+      if (!link) return
+      event.preventDefault()
+      openExternal(link.getAttribute('href') ?? link.getAttribute('xlink:href') ?? '')
+    },
+    { capture: true }
+  )
+}
+
+const { mode, theme } = resolveTheme(getSettings(), systemMode())
+html.classList.add(mode)
+html.dataset[`${mode}Theme`] = theme
