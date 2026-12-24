@@ -1,3 +1,5 @@
+export type Mode = 'light' | 'dark'
+
 export type Reading = {
   bodyFont: string
   codeFont: string
@@ -5,8 +7,17 @@ export type Reading = {
   letterSpacing: number
   paragraphSpacing: number
   contentWidth: number
+  colorMode: 'system' | Mode
   lightTheme: string
   darkTheme: string
+}
+
+// Orca는 현재 모드의 색만 넘겨주므로, 반대 모드로 고정하면 'orca' 대신 GitHub 테마를 쓴다.
+export function resolveTheme(reading: Reading, orcaMode: Mode): { mode: Mode; theme: string } {
+  const mode = reading.colorMode === 'system' ? orcaMode : reading.colorMode
+  const theme = mode === 'light' ? reading.lightTheme : reading.darkTheme
+
+  return { mode, theme: theme === 'orca' && mode !== orcaMode ? `github-${mode}` : theme }
 }
 
 // 비어 있거나 설치되지 않은 글꼴이면 CSS가 뒤의 기본 글꼴로 넘어간다.

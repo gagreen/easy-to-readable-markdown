@@ -3,8 +3,15 @@ import { fontStack, type Reading } from './settings'
 
 type FontKey = 'bodyFont' | 'codeFont'
 type SpacingKey = 'letterSpacing' | 'lineHeight' | 'paragraphSpacing'
-type ThemeKey = 'lightTheme' | 'darkTheme'
+type ThemeKey = 'colorMode' | 'lightTheme' | 'darkTheme'
 type Save = (key: ThemeKey | FontKey | SpacingKey, value: string | number) => Promise<void>
+
+// 값과 이름은 orca-plugin.json과 같아야 한다.
+export const MODE_FIELD = {
+  key: 'colorMode',
+  title: '화면 모드',
+  themes: { system: '시스템', light: '라이트', dark: '다크' }
+} as const
 
 // 값과 이름은 orca-plugin.json과 같아야 한다. 색은 reader.css에 있다.
 export const THEME_FIELDS = [
@@ -54,7 +61,7 @@ const SPACING_FIELDS = [
   { key: 'paragraphSpacing', title: '문단 간격', min: 0.3, max: 1.5, step: 0.1, unit: '' }
 ] as const
 
-function themeField(field: (typeof THEME_FIELDS)[number], save: Save) {
+function themeField(field: typeof MODE_FIELD | (typeof THEME_FIELDS)[number], save: Save) {
   const row = document.createElement('div')
   row.className = `reading-theme reading-${field.key}`
   row.innerHTML = `<label for="${field.key}">${field.title}</label><select id="${field.key}" autofocus></select>`
@@ -219,7 +226,7 @@ export function readingPanel(show: (reading: Reading) => void, reload: () => Pro
     show(current)
   }
 
-  const themes = THEME_FIELDS.map((field) => themeField(field, save))
+  const themes = [MODE_FIELD, ...THEME_FIELDS].map((field) => themeField(field, save))
   const fonts = FONT_FIELDS.map((field) => fontField(field, save))
   const spacings = SPACING_FIELDS.map((field) => spacingField(field, preview, save))
   panel.append(...[...themes, ...fonts, ...spacings].map((field) => field.row), error)

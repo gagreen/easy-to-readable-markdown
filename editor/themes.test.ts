@@ -1,7 +1,7 @@
 // @ts-expect-error Orca가 만드는 타입 정의에는 Node 모듈이 없다.
 import { readFileSync } from 'node:fs'
 import { assert, test } from 'orca/testing'
-import { THEME_FIELDS } from './panel'
+import { MODE_FIELD, THEME_FIELDS } from './panel'
 
 type Color = number[]
 
@@ -31,9 +31,10 @@ function contrast(a: Color, b: Color) {
 }
 
 test('테마 선택지가 설정 화면, 읽기 설정 창, CSS에서 일치한다', () => {
-  for (const { key, themes } of THEME_FIELDS) {
+  for (const { key, themes } of [MODE_FIELD, ...THEME_FIELDS]) {
     const setting = settings.find((item) => item.key === key)!
     assert.deepEqual(Object.entries(themes), setting.enum.map((value, index) => [value, setting.enumLabels[index]]))
+    if (key === 'colorMode') continue
 
     const named = cssThemes.filter(({ mode }) => `${mode}Theme` === key).map(({ name }) => name)
     assert.deepEqual(['orca', ...named], setting.enum)

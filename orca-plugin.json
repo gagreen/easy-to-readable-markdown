@@ -80,9 +80,26 @@
         "maximum": 1400
       },
       {
+        "key": "colorMode",
+        "title": "화면 모드",
+        "description": "시스템은 Orca의 모드를 따릅니다. 라이트나 다크를 고르면 이 편집기만 그 모드로 고정합니다.",
+        "type": "string",
+        "default": "system",
+        "enum": [
+          "system",
+          "light",
+          "dark"
+        ],
+        "enumLabels": [
+          "시스템",
+          "라이트",
+          "다크"
+        ]
+      },
+      {
         "key": "lightTheme",
         "title": "라이트 테마",
-        "description": "Orca가 라이트 모드일 때 쓰는 색입니다.",
+        "description": "화면이 라이트 모드일 때 쓰는 색입니다.",
         "type": "string",
         "default": "orca",
         "enum": [
@@ -111,7 +128,7 @@
       {
         "key": "darkTheme",
         "title": "다크 테마",
-        "description": "Orca가 다크 모드일 때 쓰는 색입니다.",
+        "description": "화면이 다크 모드일 때 쓰는 색입니다.",
         "type": "string",
         "default": "orca",
         "enum": [

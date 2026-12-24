@@ -21,7 +21,7 @@ import {
 import { livePreview, refresh } from './live'
 import { changedRegion, mergeText } from './merge'
 import { readingPanel } from './panel'
-import { readingStyle, type Reading } from './settings'
+import { readingStyle, resolveTheme, type Mode, type Reading } from './settings'
 import { addTableRow } from './table'
 import { tableKeymap } from './table-widget'
 
@@ -115,7 +115,26 @@ doc.onReplace((value: string) => {
   })
 })
 
-orca.on('theme', () => view.dispatch({ effects: refresh.of(null) }))
+let orcaMode: Mode = document.documentElement.classList.contains('light') ? 'light' : 'dark'
+let currentReading: Reading | undefined
+
+function applyTheme() {
+  if (currentReading) {
+    const { mode, theme } = resolveTheme(currentReading, orcaMode)
+    const html = document.documentElement
+    html.classList.remove('light', 'dark')
+    html.classList.add(mode)
+    html.dataset[`${mode}Theme`] = theme
+  }
+
+  view.dispatch({ effects: refresh.of(null) })
+}
+
+// Orca는 이 이벤트를 보내기 직전에 <html>의 모드 클래스를 자기 모드로 되돌린다.
+orca.on('theme', ({ colorScheme }) => {
+  orcaMode = colorScheme
+  applyTheme()
+})
 
 function showReading(reading: Reading) {
   for (const [name, value] of Object.entries(readingStyle(reading))) document.documentElement.style.setProperty(name, value)
@@ -130,10 +149,8 @@ async function applySettings() {
 
   showReading(reading)
   readingSettings.sync(reading)
-  document.documentElement.dataset.lightTheme = reading.lightTheme
-  document.documentElement.dataset.darkTheme = reading.darkTheme
-
-  view.dispatch({ effects: refresh.of(null) })
+  currentReading = reading
+  applyTheme()
 }
 
 orca.settings.onDidChange(applySettings)
