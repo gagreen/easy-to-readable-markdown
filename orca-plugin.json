@@ -90,14 +90,22 @@
           "github-light",
           "sepia",
           "solarized-light",
-          "catppuccin-latte"
+          "catppuccin-latte",
+          "gruvbox-light",
+          "everforest-light",
+          "rose-pine-dawn",
+          "tokyo-night-day"
         ],
         "enumLabels": [
           "Orca 따르기",
           "GitHub Light",
           "Sepia",
           "Solarized Light",
-          "Catppuccin Latte"
+          "Catppuccin Latte",
+          "Gruvbox Light",
+          "Everforest Light",
+          "Rosé Pine Dawn",
+          "Tokyo Night Day"
         ]
       },
       {
@@ -111,14 +119,26 @@
           "github-dark",
           "nord",
           "dracula",
-          "catppuccin-mocha"
+          "catppuccin-mocha",
+          "gruvbox-dark",
+          "everforest-dark",
+          "rose-pine",
+          "kanagawa",
+          "one-dark",
+          "github-dark-dimmed"
         ],
         "enumLabels": [
           "Orca 따르기",
           "GitHub Dark",
           "Nord",
           "Dracula",
-          "Catppuccin Mocha"
+          "Catppuccin Mocha",
+          "Gruvbox Dark",
+          "Everforest Dark",
+          "Rosé Pine",
+          "Kanagawa",
+          "One Dark",
+          "GitHub Dark Dimmed"
         ]
       }
     ]

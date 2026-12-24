@@ -7,7 +7,7 @@ type ThemeKey = 'lightTheme' | 'darkTheme'
 type Save = (key: ThemeKey | FontKey | SpacingKey, value: string | number) => Promise<void>
 
 // 값과 이름은 orca-plugin.json과 같아야 한다. 색은 reader.css에 있다.
-const THEME_FIELDS = [
+export const THEME_FIELDS = [
   {
     key: 'lightTheme',
     title: '테마 (라이트 모드)',
@@ -16,7 +16,11 @@ const THEME_FIELDS = [
       'github-light': 'GitHub Light',
       sepia: 'Sepia',
       'solarized-light': 'Solarized Light',
-      'catppuccin-latte': 'Catppuccin Latte'
+      'catppuccin-latte': 'Catppuccin Latte',
+      'gruvbox-light': 'Gruvbox Light',
+      'everforest-light': 'Everforest Light',
+      'rose-pine-dawn': 'Rosé Pine Dawn',
+      'tokyo-night-day': 'Tokyo Night Day'
     }
   },
   {
@@ -27,7 +31,13 @@ const THEME_FIELDS = [
       'github-dark': 'GitHub Dark',
       nord: 'Nord',
       dracula: 'Dracula',
-      'catppuccin-mocha': 'Catppuccin Mocha'
+      'catppuccin-mocha': 'Catppuccin Mocha',
+      'gruvbox-dark': 'Gruvbox Dark',
+      'everforest-dark': 'Everforest Dark',
+      'rose-pine': 'Rosé Pine',
+      kanagawa: 'Kanagawa',
+      'one-dark': 'One Dark',
+      'github-dark-dimmed': 'GitHub Dark Dimmed'
     }
   }
 ] as const
