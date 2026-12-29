@@ -44,6 +44,15 @@
         "placeholder": "D2Coding"
       },
       {
+        "key": "fontWeight",
+        "title": "글자 두께",
+        "description": "본문 글자의 두께. 제목, 굵은 글씨, 코드 블록에는 적용하지 않습니다. 글꼴에 없는 두께는 가까운 두께로 표시합니다.",
+        "type": "integer",
+        "default": 400,
+        "minimum": 300,
+        "maximum": 600
+      },
+      {
         "key": "lineHeight",
         "title": "줄 간격",
         "description": "글자 크기의 배수. 한글이 없는 문단은 0.15 좁게 표시합니다. 코드 블록에는 적용하지 않습니다.",

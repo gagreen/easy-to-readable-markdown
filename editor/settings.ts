@@ -3,6 +3,7 @@ export type Mode = 'light' | 'dark'
 export type Reading = {
   bodyFont: string
   codeFont: string
+  fontWeight: number
   lineHeight: number
   letterSpacing: number
   paragraphSpacing: number
@@ -42,6 +43,7 @@ export function readingStyle(reading: Reading): Record<string, string> {
   return {
     '--body': fontStack(reading.bodyFont, 'var(--body-default)'),
     '--mono': fontStack(reading.codeFont, 'var(--mono-default)'),
+    '--font-weight': String(reading.fontWeight),
     '--line-height': String(reading.lineHeight),
     '--letter-spacing': `${reading.letterSpacing}em`,
     '--paragraph-spacing': `${reading.paragraphSpacing}em`,
