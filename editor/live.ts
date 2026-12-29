@@ -1,5 +1,6 @@
 import { Decoration, EditorView, StateEffect, StateField, WidgetType, ensureSyntaxTree, searchPanelOpen, syntaxTree } from '../lib/codemirror.mjs'
 import { latinSpacing } from './latin'
+import { itemsOf, orderedLabel, startOf } from './list'
 import { cachedDiagram, diagramTheme, renderCode, renderDiagram, renderFrontMatter } from './render'
 import { tableRows } from './table'
 import { TableWidget } from './table-widget'
@@ -214,6 +215,8 @@ class RuleWidget extends WidgetType {
 }
 
 const hidden = Decoration.replace({})
+// 커서가 안 보이는 들여쓰기 안에서 머물지 않게 한 번에 건너뛴다.
+const hiddenIndent = Decoration.replace({ atomic: true })
 const mark = (cls: string, attributes?: Record<string, string>) => Decoration.mark({ class: cls, attributes })
 const line = (cls: string) => Decoration.line({ class: cls })
 
@@ -233,6 +236,7 @@ function build(state: any, focused: boolean) {
     for (let n = doc.lineAt(r.from).number; n <= doc.lineAt(r.to).number; n++) activeLines.add(n)
   }
   const lineActive = (pos: number) => activeLines.has(doc.lineAt(pos).number)
+  const inside = (from: number, to: number) => ranges.some((r: any) => r.from < to && r.to > from)
   const hide = (from: number, to: number) => {
     const next = to < doc.length && doc.sliceString(to, to + 1) === ' ' ? to + 1 : to
     if (next > from) out.push(hidden.range(from, next))
@@ -243,6 +247,15 @@ function build(state: any, focused: boolean) {
     for (let n = first; n <= last; n++) out.push(line(cls(n - first, n === last)).range(doc.line(n).from))
   }
   const verbatim: [number, number][] = []
+  const numbers = new Map<number, number>()
+  // 원문 번호가 아니라 목록의 시작 번호부터 센 순서를 보여준다.
+  const orderOf = (list: any, item: any) => {
+    if (!numbers.has(item.from)) {
+      const start = startOf(state, list)
+      itemsOf(list).forEach((other, i) => numbers.set(other.from, start + i))
+    }
+    return numbers.get(item.from)!
+  }
   const block = (from: number, to: number, widget: WidgetType) => {
     out.push(Decoration.replace({ widget, block: true }).range(doc.lineAt(from).from, doc.lineAt(to).to))
   }
@@ -332,15 +345,18 @@ function build(state: any, focused: boolean) {
           let depth = 0
           for (let p = list?.parent; p; p = p.parent) if (p.name === 'BulletList' || p.name === 'OrderedList') depth++
           const task = item?.getChild('Task')
-          if (lineActive(from)) return
           const row = doc.lineAt(from)
           const end = to < row.to && doc.sliceString(to, to + 1) === ' ' ? to + 1 : to
-          const label = doc.sliceString(from, to)
+          // 편집 중인 행은 표시 뒤에 공백까지 입력해야 바꾼다. `-`나 `1.`은 다른 문법의 시작일 수 있다.
+          if (lineActive(from) && end === to) return
+          const label = list?.name === 'OrderedList' ? orderedLabel(orderOf(list, item), depth) + doc.sliceString(to - 1, to) : ''
           const width = task ? '1.35em' : list?.name === 'BulletList' ? '1.2em' : `calc(${label.length}ch + 0.35em)`
           if (/^\s*$/.test(doc.sliceString(row.from, from))) {
             out.push(Decoration.line({ class: 'cm-list-line', attributes: { style: `--indent: ${depth * 1.6}em; --marker: ${width}` } }).range(row.from))
-            if (from > row.from) out.push(hidden.range(row.from, from))
+            if (from > row.from) out.push(hiddenIndent.range(row.from, from))
           }
+          // 커서가 표시 안으로 들어오면 원문을 보여 고칠 수 있게 한다.
+          if (inside(from, end)) return
           if (task) hide(from, to)
           else if (list?.name === 'BulletList') out.push(Decoration.replace({ widget: new BulletWidget(depth) }).range(from, end))
           else out.push(Decoration.replace({ widget: new OrderedMarkWidget(label, depth) }).range(from, end))
@@ -351,7 +367,7 @@ function build(state: any, focused: boolean) {
           const end = doc.lineAt(from).to
           if (checked && end > to) out.push(mark('cm-task-done').range(to, end))
           const next = end > to && doc.sliceString(to, to + 1) === ' ' ? to + 1 : to
-          if (!lineActive(from)) out.push(Decoration.replace({ widget: new CheckboxWidget(checked) }).range(from, next))
+          if (!inside(from, next)) out.push(Decoration.replace({ widget: new CheckboxWidget(checked) }).range(from, next))
           return
         }
         case 'HorizontalRule': {
@@ -415,7 +431,10 @@ const decorations = StateField.define<any>({
       syntaxTree(tr.state) !== syntaxTree(tr.startState)
     return changed ? build(tr.state, showsSource(tr.state)) : value
   },
-  provide: (field: any) => EditorView.decorations.from(field)
+  provide: (field: any) => [
+    EditorView.decorations.from(field),
+    EditorView.atomicRanges.of((view: any) => view.state.field(field).update({ filter: (_from: number, _to: number, value: any) => value.spec.atomic }))
+  ]
 })
 
 export const livePreview = [

@@ -1,0 +1,34 @@
+{
+  "name": "easy-to-readable-markdown",
+  "displayName": "Easy to Readable Markdown",
+  "description": "Markdown을 읽기 편한 화면으로 보면서 그 자리에서 편집합니다.",
+  "version": "0.1.0",
+  "publisher": "gagreen",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/gagreen/easy-to-readable-markdown.git" },
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./dist/extension.js",
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "easy-to-readable-markdown.editor",
+        "displayName": "Easy to Readable Markdown",
+        "selector": [{ "filenamePattern": "*.md" }, { "filenamePattern": "*.markdown" }],
+        "priority": "option"
+      }
+    ],
+    "commands": [{ "command": "easy-to-readable-markdown.reveal", "title": "파일 위치 열기", "icon": "$(folder-opened)" }],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "easy-to-readable-markdown.reveal",
+          "when": "activeCustomEditorId == 'easy-to-readable-markdown.editor' && resourceScheme == 'file'",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        { "command": "easy-to-readable-markdown.reveal", "when": "activeCustomEditorId == 'easy-to-readable-markdown.editor'" }
+      ]
+    }
+  }
+}
