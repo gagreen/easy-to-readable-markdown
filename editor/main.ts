@@ -18,6 +18,7 @@ import {
   syntaxHighlighting,
   tags
 } from '../lib/codemirror.mjs'
+import { formatKeymap } from './format'
 import { livePreview, refresh } from './live'
 import { changedRegion, mergeText } from './merge'
 import { readingPanel } from './panel'
@@ -77,7 +78,7 @@ const view = new EditorView({
       drawSelection(),
       EditorView.lineWrapping,
       markdown({ base: markdownLanguage, addKeymap: false }),
-      keymap.of([{ key: 'Enter', run: addTableRow }, ...tableKeymap, ...findKeymap, ...markdownKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
+      keymap.of([{ key: 'Enter', run: addTableRow }, ...tableKeymap, ...formatKeymap, ...findKeymap, ...markdownKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
       search({ top: true, scrollToMatch: (range: any) => EditorView.scrollIntoView(range, { y: 'center' }) }),
       EditorState.phrases.of(searchPhrases),
       syntaxHighlighting(markdownStyle),
