@@ -2,6 +2,14 @@
   display: none !important;
 }
 
+/* 빈 문서는 빈 줄 하나뿐이다. 커서 위치가 밀리지 않도록 자리를 차지하지 않게 둔다. */
+#doc .cm-line:only-child:has(> br:only-child)::before {
+  content: '여기에 Markdown을 입력하세요';
+  position: absolute;
+  color: var(--muted);
+  pointer-events: none;
+}
+
 #start {
   max-width: 520px;
   margin: 0 auto;

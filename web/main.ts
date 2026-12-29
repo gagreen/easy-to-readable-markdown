@@ -175,7 +175,11 @@ input.addEventListener('change', () => {
   if (file) run(() => open(file, null))
 })
 element('new').addEventListener('click', () =>
-  run(() => edit(new OpenDocument('새 문서.md', null, { text: '', format: { bom: false, newline: '\n' } }, (text) => showInEditor(text))))
+  run(async () => {
+    await edit(new OpenDocument('새 문서.md', null, { text: '', format: { bom: false, newline: '\n' } }, (text) => showInEditor(text)))
+    // 연 파일은 포커스를 주면 첫 줄이 원문 기호로 바뀌므로 새 문서만 바로 입력받는다.
+    element('doc').querySelector<HTMLElement>('.cm-content')?.focus()
+  })
 )
 element('save').addEventListener('click', () => run(save))
 
