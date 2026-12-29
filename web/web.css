@@ -2,6 +2,17 @@
   display: none !important;
 }
 
+/* 저장한 색 설정은 스크립트가 읽으므로, 그 전에는 시스템의 색을 따른다. */
+@media (prefers-color-scheme: light) {
+  html:not(.light, .dark) {
+    --bg: #ffffff;
+    --fg: #1f2328;
+    --surface: #f6f8fa;
+    --border: #d1d9e0;
+    color-scheme: light;
+  }
+}
+
 /* 빈 문서는 빈 줄 하나뿐이다. 커서 위치가 밀리지 않도록 자리를 차지하지 않게 둔다. */
 #doc .cm-line:only-child:has(> br:only-child)::before {
   content: '여기에 Markdown을 입력하세요';
