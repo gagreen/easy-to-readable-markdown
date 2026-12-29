@@ -2,6 +2,9 @@
   "extends": "./.orca/types/tsconfig.json",
   "include": [
     "editor",
-    "web"
+    "web",
+    "vscode/sync.ts",
+    "vscode/sync.test.ts",
+    "vscode/webview.ts"
   ]
 }
