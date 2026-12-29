@@ -88,6 +88,20 @@
   color: var(--muted);
 }
 
+#state.dirty {
+  color: var(--fg);
+}
+
+#state.dirty::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
 #notice {
   position: fixed;
   top: 48px;

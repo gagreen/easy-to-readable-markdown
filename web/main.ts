@@ -62,6 +62,7 @@ function showState() {
   if (!current) return
   element('name').textContent = element('name').title = current.name
   element('state').textContent = current.dirty ? '저장 안 됨' : current.handle ? '저장됨' : ''
+  element('state').classList.toggle('dirty', current.dirty)
   document.title = `${current.dirty ? '● ' : ''}${current.name}`
 }
 
