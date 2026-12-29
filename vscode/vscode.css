@@ -1,0 +1,12 @@
+/* reader.css의 기본 테마가 읽는 색을 VS Code 테마에서 가져온다. */
+:root {
+  --orca-background: var(--vscode-editor-background);
+  --orca-foreground: var(--vscode-editor-foreground);
+  --orca-card: var(--vscode-editorWidget-background);
+  --orca-border: var(--vscode-widget-border, var(--vscode-panel-border));
+}
+
+/* VS Code가 웹뷰에 넣는 좌우 여백을 없애 다른 환경과 같은 배치를 쓴다. */
+html body {
+  padding: 0;
+}
