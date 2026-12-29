@@ -13,6 +13,7 @@ test('설정값을 CSS 변수로 바꾼다', () => {
   const reading: Reading = {
     bodyFont: '',
     codeFont: 'D2Coding',
+    fontWeight: 450,
     lineHeight: 1.75,
     letterSpacing: -0.02,
     paragraphSpacing: 0.8,
@@ -25,6 +26,7 @@ test('설정값을 CSS 변수로 바꾼다', () => {
   assert.deepEqual(readingStyle(reading), {
     '--body': 'var(--body-default)',
     '--mono': '"D2Coding", var(--mono-default)',
+    '--font-weight': '450',
     '--line-height': '1.75',
     '--letter-spacing': '-0.02em',
     '--paragraph-spacing': '0.8em',

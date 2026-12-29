@@ -26,6 +26,7 @@
   --mono-default: 'JetBrains Mono', ui-monospace, Menlo, 'Apple SD Gothic Neo', monospace;
   --body: var(--body-default);
   --mono: var(--mono-default);
+  --font-weight: 400;
   --line-height: 1.75;
   --letter-spacing: 0em;
   --paragraph-spacing: 0.6em;
@@ -361,6 +362,7 @@ body {
 .cm-editor .cm-content.cm-lineWrapping {
   /* 없으면 본문 폭이 가장 넓은 표만큼 늘어난다. */
   min-width: 0;
+  font-weight: var(--font-weight);
   letter-spacing: var(--letter-spacing);
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -384,6 +386,18 @@ body {
 .cm-content code,
 .cm-content pre {
   letter-spacing: 0;
+}
+
+.cm-code-line,
+.cm-block-diagram,
+.cm-content pre {
+  font-weight: 400;
+}
+
+/* 브라우저 기본값 bolder는 본문 두께에 따라 900까지 굵어진다. */
+.cm-content strong,
+.cm-content b {
+  font-weight: 700;
 }
 
 .cm-selectionBackground,
