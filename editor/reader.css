@@ -867,11 +867,12 @@ figure.code pre {
   font-size: 12px;
   line-height: 1;
   overflow: hidden;
-  opacity: 0.55;
+  opacity: 0.85;
   transition: opacity 0.15s;
 }
 
-.zoom-control:hover {
+.zoom-control:hover,
+.zoom-control:focus-within {
   opacity: 1;
 }
 
@@ -882,6 +883,13 @@ figure.code pre {
   border: 0;
   padding: 6px 10px;
   cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .zoom-control button {
+    min-width: 40px;
+    min-height: 40px;
+  }
 }
 
 .zoom-control button:hover {

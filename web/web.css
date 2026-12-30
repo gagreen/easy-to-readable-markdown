@@ -152,3 +152,43 @@ html.dragging::after {
 #notice button {
   margin: 0 6px 6px 0;
 }
+
+/* 좁은 화면에서는 상단 바와 겹치지 않게 확대 도구를 아래로 보낸다. */
+@media (max-width: 640px) {
+  #bar {
+    max-width: calc(100vw - 28px);
+  }
+
+  #rename {
+    min-width: 3em;
+  }
+
+  .zoom-control {
+    top: auto;
+    bottom: 10px;
+  }
+
+  .reading-panel {
+    inset: auto 14px 62px auto;
+  }
+
+  #notice {
+    top: 64px;
+  }
+
+  #doc {
+    padding-top: 64px;
+  }
+}
+
+@media (pointer: coarse) {
+  #start button,
+  #bar button,
+  #notice button {
+    min-height: 40px;
+  }
+
+  #bar a {
+    padding: 10px 0;
+  }
+}
