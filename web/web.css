@@ -84,6 +84,23 @@
   text-overflow: ellipsis;
 }
 
+#rename {
+  field-sizing: content;
+  min-width: 6em;
+  padding: 1px 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+#rename:hover,
+#rename:focus {
+  border-color: var(--border);
+}
+
 html.dragging::after {
   content: '';
   position: fixed;

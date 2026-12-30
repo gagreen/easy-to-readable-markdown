@@ -1,6 +1,6 @@
 import { resolveTheme } from '../editor/settings'
 import sample from '../samples/korean-english.md'
-import { MARKDOWN_NAME, OpenDocument, encode, read, type Handle } from './file'
+import { MARKDOWN_NAME, OpenDocument, encode, fileName, read, type Handle } from './file'
 import { getSettings, onSettingsChange, setSetting } from './settings'
 
 type PickerWindow = {
@@ -16,6 +16,7 @@ const element = <T extends HTMLElement>(id: string) => document.getElementById(i
 const start = element('start')
 const input = element<HTMLInputElement>('file')
 const notice = element('notice')
+const rename = element<HTMLInputElement>('rename')
 
 const lightQuery = matchMedia('(prefers-color-scheme: light)')
 const systemMode = () => (lightQuery.matches ? 'light' : 'dark')
@@ -23,6 +24,7 @@ const systemMode = () => (lightQuery.matches ? 'light' : 'dark')
 let current: OpenDocument | undefined
 let showInEditor = (_text: string) => {}
 let busy = false
+let isNew = false
 
 function say(message = '', actions: Record<string, () => Promise<void>> = {}) {
   notice.replaceChildren()
@@ -62,6 +64,10 @@ async function run(action: () => Promise<void>) {
 function showState() {
   if (!current) return
   element('name').textContent = element('name').title = current.name
+  // 연 파일의 이름은 원본을 가리키므로, 아직 파일이 없는 새 문서만 고친다.
+  element('name').hidden = isNew && !current.handle
+  rename.hidden = !element('name').hidden
+  if (document.activeElement !== rename) rename.value = current.name
   element('state').textContent = current.dirty ? '저장 안 됨' : current.handle ? '저장됨' : ''
   element('state').classList.toggle('dirty', current.dirty)
   document.title = `${current.dirty ? '● ' : ''}${current.name}`
@@ -177,6 +183,7 @@ input.addEventListener('change', () => {
   if (file) run(() => open(file, null))
 })
 function create(name: string, text: string) {
+  isNew = true
   return edit(new OpenDocument(name, null, { text, format: { bom: false, newline: '\n' } }, (next) => showInEditor(next)))
 }
 
@@ -188,6 +195,16 @@ element('new').addEventListener('click', () =>
   })
 )
 element('sample').addEventListener('click', () => run(() => create('예시 문서.md', sample)))
+
+// 입력하는 중에 저장 단축키를 눌러도 새 이름이 쓰이도록 글자마다 반영한다.
+rename.addEventListener('input', () => {
+  current!.name = fileName(rename.value)
+  showState()
+})
+rename.addEventListener('blur', () => (rename.value = current!.name))
+rename.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing) rename.blur()
+})
 
 const draggingFiles = (event: DragEvent) => !!event.dataTransfer?.types.includes('Files')
 

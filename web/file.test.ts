@@ -1,5 +1,5 @@
 import { assert, test } from 'orca/testing'
-import { OpenDocument, encode, read, type Handle } from './file'
+import { OpenDocument, encode, fileName, read, type Handle } from './file'
 import { parseSettings } from './settings'
 
 const base = '# 제목\n\n첫 문단\n\n둘째 문단\n'
@@ -120,4 +120,8 @@ test('웹의 기본 테마는 GitHub이고 잘못된 저장값은 기본값으�
   assert.deepEqual([defaults.lightTheme, defaults.darkTheme, defaults.contentWidth], ['github-light', 'github-dark', 760])
   assert.deepEqual(parseSettings('깨진 값'), defaults)
   assert.deepEqual(parseSettings('{"lightTheme":"default","lineHeight":99,"darkTheme":"nord"}'), { ...defaults, darkTheme: 'nord' })
+})
+
+test('입력한 파일 이름은 쓸 수 없는 글자를 바꾸고 확장자를 붙인다', () => {
+  assert.deepEqual(['회의록', ' a/b:c.MD ', '..숨김.markdown', '  '].map(fileName), ['회의록.md', 'a-b-c.MD', '숨김.markdown', '새 문서.md'])
 })
