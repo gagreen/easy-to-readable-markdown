@@ -34,8 +34,8 @@ function copyText(text: string): boolean {
 }
 
 function flash(label: Element, copied: boolean) {
-  label.textContent = copied ? 'Copied' : 'Copy failed'
-  setTimeout(() => (label.textContent = 'Copy'), 1200)
+  label.textContent = copied ? '복사됨' : '복사 실패'
+  setTimeout(() => (label.textContent = '복사'), 1200)
 }
 
 function focusAt(view: any, dom: HTMLElement) {
@@ -196,8 +196,8 @@ class ImageWidget extends WidgetType {
     text.textContent = this.alt ? `${this.alt} · ${name}` : name
     const copy = document.createElement('span')
     copy.className = 'cm-image-copy'
-    copy.textContent = 'Copy'
-    copy.title = 'Copy the image path'
+    copy.textContent = '복사'
+    copy.title = '이미지 경로 복사'
     dom.append(icon, text, copy)
     return dom
   }

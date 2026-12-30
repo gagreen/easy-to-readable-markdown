@@ -162,9 +162,9 @@ await applySettings()
 const control = document.createElement('div')
 control.className = 'zoom-control'
 control.innerHTML =
-  '<button type="button" data-zoom="out" aria-label="Zoom out">−</button>' +
-  '<button type="button" data-zoom="reset" class="zoom-value" aria-label="Reset zoom">100%</button>' +
-  '<button type="button" data-zoom="in" aria-label="Zoom in">+</button>'
+  '<button type="button" data-zoom="out" aria-label="축소">−</button>' +
+  '<button type="button" data-zoom="reset" class="zoom-value" aria-label="원래 크기">100%</button>' +
+  '<button type="button" data-zoom="in" aria-label="확대">+</button>'
 control.prepend(readingSettings.button)
 document.body.append(control, readingSettings.panel)
 const label = control.querySelector('.zoom-value') as HTMLElement
