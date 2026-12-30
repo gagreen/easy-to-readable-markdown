@@ -12,6 +12,7 @@ import {
   markdown,
   markdownKeymap,
   markdownLanguage,
+  openSearchPanel,
   runScopeHandlers,
   search,
   searchKeymap,
@@ -162,10 +163,15 @@ await applySettings()
 const control = document.createElement('div')
 control.className = 'zoom-control'
 control.innerHTML =
-  '<button type="button" data-zoom="out" aria-label="축소">−</button>' +
-  '<button type="button" data-zoom="reset" class="zoom-value" aria-label="원래 크기">100%</button>' +
-  '<button type="button" data-zoom="in" aria-label="확대">+</button>'
-control.prepend(readingSettings.button)
+  '<button type="button" data-zoom="out" aria-label="축소" title="축소 (Cmd/Ctrl+-)">−</button>' +
+  '<button type="button" data-zoom="reset" class="zoom-value" aria-label="원래 크기" title="원래 크기 (Cmd/Ctrl+0)">100%</button>' +
+  '<button type="button" data-zoom="in" aria-label="확대" title="확대 (Cmd/Ctrl++)">+</button>'
+const find = document.createElement('button')
+find.type = 'button'
+find.textContent = '찾기'
+find.title = '찾기 (Cmd/Ctrl+F)'
+find.addEventListener('click', () => openSearchPanel(view))
+control.prepend(find, readingSettings.button)
 document.body.append(control, readingSettings.panel)
 const label = control.querySelector('.zoom-value') as HTMLElement
 
