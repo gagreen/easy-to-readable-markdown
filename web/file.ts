@@ -12,6 +12,8 @@ export type Handle = {
 
 const BOM = '\ufeff'
 
+export const MARKDOWN_NAME = /\.(md|markdown)$/i
+
 // UTF-8이 아니면 null을 돌려준다.
 export async function read(file: Blob): Promise<Decoded | null> {
   let raw: string

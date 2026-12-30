@@ -84,6 +84,15 @@
   text-overflow: ellipsis;
 }
 
+html.dragging::after {
+  content: '';
+  position: fixed;
+  inset: 10px;
+  border: 2px dashed var(--link);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
 #state {
   color: var(--muted);
 }

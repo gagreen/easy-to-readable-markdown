@@ -1,6 +1,6 @@
 import { resolveTheme } from '../editor/settings'
 import sample from '../samples/korean-english.md'
-import { OpenDocument, encode, read, type Handle } from './file'
+import { MARKDOWN_NAME, OpenDocument, encode, read, type Handle } from './file'
 import { getSettings, onSettingsChange, setSetting } from './settings'
 
 type PickerWindow = {
@@ -189,6 +189,47 @@ element('new').addEventListener('click', () =>
 )
 element('sample').addEventListener('click', () => run(() => create('예시 문서.md', sample)))
 
+const draggingFiles = (event: DragEvent) => !!event.dataTransfer?.types.includes('Files')
+
+addEventListener('dragover', (event) => {
+  if (!draggingFiles(event)) return
+  event.preventDefault()
+  html.classList.toggle('dragging', !current)
+})
+addEventListener('dragleave', (event) => {
+  if (!event.relatedTarget) html.classList.remove('dragging')
+})
+// 편집기가 놓은 파일의 내용을 본문에 넣기 전에 가로챈다.
+addEventListener(
+  'drop',
+  (event) => {
+    html.classList.remove('dragging')
+    if (!draggingFiles(event)) return
+
+    const files = Array.from(event.dataTransfer!.files)
+    const index = files.findIndex((file) => MARKDOWN_NAME.test(file.name))
+
+    if (current) {
+      // Markdown이 아닌 파일을 본문에 놓는 것은 편집기에 맡긴다.
+      if (index < 0 && (event.target as Element).closest?.('.cm-content')) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (index >= 0) say('편집 중에는 놓은 파일을 열지 않습니다. "다른 파일 열기"를 눌러 주세요.')
+      return
+    }
+
+    event.preventDefault()
+    if (index < 0) return say('Markdown 파일(.md, .markdown)만 열 수 있습니다.')
+
+    // 핸들은 drop 이벤트를 처리하는 동안에만 요청할 수 있다.
+    const item = Array.from(event.dataTransfer!.items).filter(({ kind }) => kind === 'file')[index] as DataTransferItem & {
+      getAsFileSystemHandle?(): Promise<Handle | null>
+    }
+    const handle = item.getAsFileSystemHandle?.().catch(() => null)
+    run(async () => open(files[index], (await handle) ?? null))
+  },
+  { capture: true }
+)
 element('save').addEventListener('click', () => run(save))
 
 addEventListener(
