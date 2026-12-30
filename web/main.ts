@@ -1,4 +1,5 @@
 import { resolveTheme } from '../editor/settings'
+import sample from '../samples/korean-english.md'
 import { OpenDocument, encode, read, type Handle } from './file'
 import { getSettings, onSettingsChange, setSetting } from './settings'
 
@@ -175,13 +176,19 @@ input.addEventListener('change', () => {
   input.value = ''
   if (file) run(() => open(file, null))
 })
+function create(name: string, text: string) {
+  return edit(new OpenDocument(name, null, { text, format: { bom: false, newline: '\n' } }, (next) => showInEditor(next)))
+}
+
 element('new').addEventListener('click', () =>
   run(async () => {
-    await edit(new OpenDocument('새 문서.md', null, { text: '', format: { bom: false, newline: '\n' } }, (text) => showInEditor(text)))
+    await create('새 문서.md', '')
     // 연 파일은 포커스를 주면 첫 줄이 원문 기호로 바뀌므로 새 문서만 바로 입력받는다.
     element('doc').querySelector<HTMLElement>('.cm-content')?.focus()
   })
 )
+element('sample').addEventListener('click', () => run(() => create('예시 문서.md', sample)))
+
 element('save').addEventListener('click', () => run(save))
 
 addEventListener(
