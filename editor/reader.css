@@ -994,6 +994,21 @@ html:not(.light) .reading-lightTheme {
   accent-color: var(--blue);
 }
 
+.reading-reset {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.reading-reset:hover {
+  background: color-mix(in srgb, var(--fg) 8%, var(--bg));
+}
+
 .reading-panel p {
   margin: 0;
   color: var(--pink);

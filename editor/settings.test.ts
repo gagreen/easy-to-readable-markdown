@@ -1,5 +1,7 @@
 import { assert, test } from 'orca/testing'
-import { fontStack, normalizeReading, readingStyle, resolveTheme, type Reading } from './settings'
+import manifest from '../orca-plugin.json' with { type: 'json' }
+import { withDefaults, type Setting } from './schema'
+import { DEFAULT_READING, fontStack, normalizeReading, readingStyle, resolveTheme, type Reading } from './settings'
 
 test('빈 글꼴 이름은 기본 글꼴만 쓴다', () => {
   assert.equal(fontStack('  ', 'sans-serif'), 'sans-serif')
@@ -56,4 +58,8 @@ test("저장된 'orca'는 'default'로 읽고 이름난 테마는 그대로 둔�
 
   assert.deepEqual(reading, { colorMode: 'light', lightTheme: 'default', darkTheme: 'nord' })
   assert.deepEqual(resolveTheme(reading, 'dark'), { mode: 'light', theme: 'github-light' })
+})
+
+test('되돌리기의 기본값은 매니페스트의 기본값과 같다', () => {
+  assert.deepEqual(DEFAULT_READING, withDefaults(manifest.contributes.settings as Setting[], {}))
 })

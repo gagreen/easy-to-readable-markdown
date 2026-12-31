@@ -1,7 +1,7 @@
 import { resolveTheme } from '../editor/settings'
 import sample from '../samples/korean-english.md'
 import { MARKDOWN_NAME, OpenDocument, encode, fileName, read, type Handle } from './file'
-import { getSettings, onSettingsChange, setSetting } from './settings'
+import { WEB_THEMES, getSettings, onSettingsChange, setSetting } from './settings'
 
 type PickerWindow = {
   showOpenFilePicker?(options: object): Promise<Handle[]>
@@ -151,7 +151,7 @@ async function edit(opened: OpenDocument) {
           }
         })
       },
-      settings: { get: async () => getSettings(), set: setSetting, onDidChange: onSettingsChange },
+      settings: { get: async () => getSettings(), set: setSetting, onDidChange: onSettingsChange, defaults: WEB_THEMES },
       shell: { openExternal },
       on(_event: 'theme', listener: (theme: { colorScheme: string }) => void) {
         lightQuery.addEventListener('change', () => listener({ colorScheme: systemMode() }))

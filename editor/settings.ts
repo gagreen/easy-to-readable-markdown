@@ -13,6 +13,20 @@ export type Reading = {
   darkTheme: string
 }
 
+// 값은 orca-plugin.json의 기본값과 같아야 한다.
+export const DEFAULT_READING: Reading = {
+  bodyFont: '',
+  codeFont: '',
+  fontWeight: 400,
+  lineHeight: 1.75,
+  letterSpacing: -0.01,
+  paragraphSpacing: 0.6,
+  contentWidth: 760,
+  colorMode: 'system',
+  lightTheme: 'default',
+  darkTheme: 'default'
+}
+
 // 저장된 'orca'는 'default'와 같은 뜻이다. Orca는 선택지에 없는 저장값도 그대로 돌려준다.
 export function normalizeReading(stored: Reading): Reading {
   const theme = (value: string) => (value === 'orca' ? 'default' : value)

@@ -4,7 +4,7 @@ import type { Reading } from '../editor/settings'
 
 // GitHub Pages에서는 같은 계정의 다른 사이트와 저장소를 함께 쓴다.
 const STORAGE_KEY = 'easy-to-readable-markdown.settings'
-const WEB_THEMES: Record<string, string> = { lightTheme: 'github-light', darkTheme: 'github-dark' }
+export const WEB_THEMES: Record<string, string> = { lightTheme: 'github-light', darkTheme: 'github-dark' }
 
 // 웹에는 따라갈 앱의 색이 없다.
 const settings = (manifest.contributes.settings as Setting[]).map((setting) =>
