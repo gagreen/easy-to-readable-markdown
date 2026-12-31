@@ -1,5 +1,6 @@
 import { resolveTheme } from '../editor/settings'
 import sample from '../samples/korean-english.md'
+import { DRAFT_PREFIX, listDrafts, removeDraft, writeDraft, type Draft } from './draft'
 import { MARKDOWN_NAME, OpenDocument, encode, fileName, read, type Handle } from './file'
 import { WEB_THEMES, getSettings, onSettingsChange, setSetting } from './settings'
 
@@ -25,6 +26,12 @@ let current: OpenDocument | undefined
 let showInEditor = (_text: string) => {}
 let busy = false
 let isNew = false
+let draftTimer = 0
+let draftFailed = false
+
+const draftKey = DRAFT_PREFIX + Date.now().toString(36) + Math.random().toString(36).slice(2)
+// 열려 있는 탭의 임시 저장을 다른 탭이 복구 대상으로 보지 않게 잠금을 잡아 둔다.
+navigator.locks?.request(draftKey, () => new Promise(() => {}))
 
 function say(message = '', actions: Record<string, () => Promise<void>> = {}) {
   notice.replaceChildren()
@@ -71,6 +78,63 @@ function showState() {
   element('state').textContent = current.dirty ? '저장 안 됨' : current.handle ? '저장됨' : ''
   element('state').classList.toggle('dirty', current.dirty)
   document.title = `${current.dirty ? '● ' : ''}${current.name}`
+
+  clearTimeout(draftTimer)
+  draftTimer = setTimeout(keepDraft, 500)
+}
+
+function keepDraft() {
+  clearTimeout(draftTimer)
+  if (!current || writeDraft(draftKey, current)) return true
+
+  if (!draftFailed && !notice.hasChildNodes()) say('브라우저에 임시 저장을 하지 못했습니다. 파일로 저장해 주세요.')
+  draftFailed = true
+  return false
+}
+
+async function showDrafts() {
+  const locks = await navigator.locks?.query()
+  const inUse = new Set(locks?.held?.map(({ name }) => name))
+  const drafts = listDrafts().filter(({ key }) => !inUse.has(key))
+
+  const title = document.createElement('p')
+  title.textContent = '저장하지 않은 문서가 있습니다.'
+  element('drafts').replaceChildren(...(drafts.length ? [title, ...drafts.map(draftRow)] : []))
+}
+
+function draftRow(draft: Draft) {
+  const row = document.createElement('div')
+  const label = document.createElement('span')
+  label.textContent = `${draft.name} · ${new Date(draft.time).toLocaleString('ko-KR')}`
+
+  const restore = document.createElement('button')
+  restore.type = 'button'
+  restore.textContent = '복구'
+  restore.addEventListener('click', () => run(() => restoreDraft(draft.key)))
+
+  const discard = document.createElement('button')
+  discard.type = 'button'
+  discard.textContent = '삭제'
+  discard.addEventListener('click', () => {
+    if (!confirm(`"${draft.name}"의 저장하지 않은 내용을 삭제할까요? 되돌릴 수 없습니다.`)) return
+    removeDraft(draft.key)
+    showDrafts()
+  })
+
+  row.append(label, restore, discard)
+  return row
+}
+
+// 원본을 덮어쓰지 않도록 핸들이 없는 새 문서로 연다.
+async function restoreDraft(key: string) {
+  const draft = listDrafts().find((item) => item.key === key)
+  if (!draft) return showDrafts()
+
+  isNew = true
+  const restored = new OpenDocument(draft.name, null, draft, (next) => showInEditor(next))
+  restored.base = ''
+  await edit(restored)
+  if (keepDraft()) removeDraft(key)
 }
 
 async function saveAs() {
@@ -260,6 +324,12 @@ addEventListener(
   { capture: true }
 )
 
+// 입력 직후에 탭을 닫아도 남도록 기다리던 임시 저장을 바로 한다.
+addEventListener('pagehide', keepDraft)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') keepDraft()
+})
+
 addEventListener('beforeunload', (event) => {
   if (current?.dirty) event.preventDefault()
 })
@@ -281,3 +351,4 @@ for (const type of ['click', 'auxclick']) {
 const { mode, theme } = resolveTheme(getSettings(), systemMode())
 html.classList.add(mode)
 html.dataset[`${mode}Theme`] = theme
+showDrafts()

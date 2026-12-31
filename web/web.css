@@ -54,6 +54,18 @@
   background: color-mix(in srgb, var(--fg) 8%, var(--surface));
 }
 
+#drafts div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+#drafts span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
 #bar {
   position: fixed;
   top: 10px;
