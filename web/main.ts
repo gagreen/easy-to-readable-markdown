@@ -1,6 +1,8 @@
 import { resolveTheme } from '../editor/settings'
-import { OpenDocument, encode, read, type Handle } from './file'
-import { getSettings, onSettingsChange, setSetting } from './settings'
+import sample from '../samples/korean-english.md'
+import { DRAFT_PREFIX, listDrafts, removeDraft, writeDraft, type Draft } from './draft'
+import { MARKDOWN_NAME, OpenDocument, encode, fileName, read, type Handle } from './file'
+import { WEB_THEMES, getSettings, onSettingsChange, setSetting } from './settings'
 
 type PickerWindow = {
   showOpenFilePicker?(options: object): Promise<Handle[]>
@@ -15,6 +17,7 @@ const element = <T extends HTMLElement>(id: string) => document.getElementById(i
 const start = element('start')
 const input = element<HTMLInputElement>('file')
 const notice = element('notice')
+const rename = element<HTMLInputElement>('rename')
 
 const lightQuery = matchMedia('(prefers-color-scheme: light)')
 const systemMode = () => (lightQuery.matches ? 'light' : 'dark')
@@ -22,6 +25,13 @@ const systemMode = () => (lightQuery.matches ? 'light' : 'dark')
 let current: OpenDocument | undefined
 let showInEditor = (_text: string) => {}
 let busy = false
+let isNew = false
+let draftTimer = 0
+let draftFailed = false
+
+const draftKey = DRAFT_PREFIX + Date.now().toString(36) + Math.random().toString(36).slice(2)
+// 열려 있는 탭의 임시 저장을 다른 탭이 복구 대상으로 보지 않게 잠금을 잡아 둔다.
+navigator.locks?.request(draftKey, () => new Promise(() => {}))
 
 function say(message = '', actions: Record<string, () => Promise<void>> = {}) {
   notice.replaceChildren()
@@ -61,8 +71,70 @@ async function run(action: () => Promise<void>) {
 function showState() {
   if (!current) return
   element('name').textContent = element('name').title = current.name
+  // 연 파일의 이름은 원본을 가리키므로, 아직 파일이 없는 새 문서만 고친다.
+  element('name').hidden = isNew && !current.handle
+  rename.hidden = !element('name').hidden
+  if (document.activeElement !== rename) rename.value = current.name
   element('state').textContent = current.dirty ? '저장 안 됨' : current.handle ? '저장됨' : ''
+  element('state').classList.toggle('dirty', current.dirty)
   document.title = `${current.dirty ? '● ' : ''}${current.name}`
+
+  clearTimeout(draftTimer)
+  draftTimer = setTimeout(keepDraft, 500)
+}
+
+function keepDraft() {
+  clearTimeout(draftTimer)
+  if (!current || writeDraft(draftKey, current)) return true
+
+  if (!draftFailed && !notice.hasChildNodes()) say('브라우저에 임시 저장을 하지 못했습니다. 파일로 저장해 주세요.')
+  draftFailed = true
+  return false
+}
+
+async function showDrafts() {
+  const locks = await navigator.locks?.query()
+  const inUse = new Set(locks?.held?.map(({ name }) => name))
+  const drafts = listDrafts().filter(({ key }) => !inUse.has(key))
+
+  const title = document.createElement('p')
+  title.textContent = '저장하지 않은 문서가 있습니다.'
+  element('drafts').replaceChildren(...(drafts.length ? [title, ...drafts.map(draftRow)] : []))
+}
+
+function draftRow(draft: Draft) {
+  const row = document.createElement('div')
+  const label = document.createElement('span')
+  label.textContent = `${draft.name} · ${new Date(draft.time).toLocaleString('ko-KR')}`
+
+  const restore = document.createElement('button')
+  restore.type = 'button'
+  restore.textContent = '복구'
+  restore.addEventListener('click', () => run(() => restoreDraft(draft.key)))
+
+  const discard = document.createElement('button')
+  discard.type = 'button'
+  discard.textContent = '삭제'
+  discard.addEventListener('click', () => {
+    if (!confirm(`"${draft.name}"의 저장하지 않은 내용을 삭제할까요? 되돌릴 수 없습니다.`)) return
+    removeDraft(draft.key)
+    showDrafts()
+  })
+
+  row.append(label, restore, discard)
+  return row
+}
+
+// 원본을 덮어쓰지 않도록 핸들이 없는 새 문서로 연다.
+async function restoreDraft(key: string) {
+  const draft = listDrafts().find((item) => item.key === key)
+  if (!draft) return showDrafts()
+
+  isNew = true
+  const restored = new OpenDocument(draft.name, null, draft, (next) => showInEditor(next))
+  restored.base = ''
+  await edit(restored)
+  if (keepDraft()) removeDraft(key)
 }
 
 async function saveAs() {
@@ -143,7 +215,7 @@ async function edit(opened: OpenDocument) {
           }
         })
       },
-      settings: { get: async () => getSettings(), set: setSetting, onDidChange: onSettingsChange },
+      settings: { get: async () => getSettings(), set: setSetting, onDidChange: onSettingsChange, defaults: WEB_THEMES },
       shell: { openExternal },
       on(_event: 'theme', listener: (theme: { colorScheme: string }) => void) {
         lightQuery.addEventListener('change', () => listener({ colorScheme: systemMode() }))
@@ -174,8 +246,70 @@ input.addEventListener('change', () => {
   input.value = ''
   if (file) run(() => open(file, null))
 })
+function create(name: string, text: string) {
+  isNew = true
+  return edit(new OpenDocument(name, null, { text, format: { bom: false, newline: '\n' } }, (next) => showInEditor(next)))
+}
+
 element('new').addEventListener('click', () =>
-  run(() => edit(new OpenDocument('새 문서.md', null, { text: '', format: { bom: false, newline: '\n' } }, (text) => showInEditor(text))))
+  run(async () => {
+    await create('새 문서.md', '')
+    // 연 파일은 포커스를 주면 첫 줄이 원문 기호로 바뀌므로 새 문서만 바로 입력받는다.
+    element('doc').querySelector<HTMLElement>('.cm-content')?.focus()
+  })
+)
+element('sample').addEventListener('click', () => run(() => create('예시 문서.md', sample)))
+
+// 입력하는 중에 저장 단축키를 눌러도 새 이름이 쓰이도록 글자마다 반영한다.
+rename.addEventListener('input', () => {
+  current!.name = fileName(rename.value)
+  showState()
+})
+rename.addEventListener('blur', () => (rename.value = current!.name))
+rename.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.isComposing) rename.blur()
+})
+
+const draggingFiles = (event: DragEvent) => !!event.dataTransfer?.types.includes('Files')
+
+addEventListener('dragover', (event) => {
+  if (!draggingFiles(event)) return
+  event.preventDefault()
+  html.classList.toggle('dragging', !current)
+})
+addEventListener('dragleave', (event) => {
+  if (!event.relatedTarget) html.classList.remove('dragging')
+})
+// 편집기가 놓은 파일의 내용을 본문에 넣기 전에 가로챈다.
+addEventListener(
+  'drop',
+  (event) => {
+    html.classList.remove('dragging')
+    if (!draggingFiles(event)) return
+
+    const files = Array.from(event.dataTransfer!.files)
+    const index = files.findIndex((file) => MARKDOWN_NAME.test(file.name))
+
+    if (current) {
+      // Markdown이 아닌 파일을 본문에 놓는 것은 편집기에 맡긴다.
+      if (index < 0 && (event.target as Element).closest?.('.cm-content')) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (index >= 0) say('편집 중에는 놓은 파일을 열지 않습니다. "다른 파일 열기"를 눌러 주세요.')
+      return
+    }
+
+    event.preventDefault()
+    if (index < 0) return say('Markdown 파일(.md, .markdown)만 열 수 있습니다.')
+
+    // 핸들은 drop 이벤트를 처리하는 동안에만 요청할 수 있다.
+    const item = Array.from(event.dataTransfer!.items).filter(({ kind }) => kind === 'file')[index] as DataTransferItem & {
+      getAsFileSystemHandle?(): Promise<Handle | null>
+    }
+    const handle = item.getAsFileSystemHandle?.().catch(() => null)
+    run(async () => open(files[index], (await handle) ?? null))
+  },
+  { capture: true }
 )
 element('save').addEventListener('click', () => run(save))
 
@@ -189,6 +323,12 @@ addEventListener(
   },
   { capture: true }
 )
+
+// 입력 직후에 탭을 닫아도 남도록 기다리던 임시 저장을 바로 한다.
+addEventListener('pagehide', keepDraft)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') keepDraft()
+})
 
 addEventListener('beforeunload', (event) => {
   if (current?.dirty) event.preventDefault()
@@ -211,3 +351,4 @@ for (const type of ['click', 'auxclick']) {
 const { mode, theme } = resolveTheme(getSettings(), systemMode())
 html.classList.add(mode)
 html.dataset[`${mode}Theme`] = theme
+showDrafts()

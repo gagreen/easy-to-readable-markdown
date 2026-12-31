@@ -24,7 +24,7 @@ function highlight(code: string, lang: string): string {
 export function renderCode(lang: string, code: string): string {
   return (
     `<figure class="code"><figcaption><span>${escapeHtml(lang || 'text')}</span>` +
-    `<button type="button" class="copy">Copy</button></figcaption>` +
+    `<button type="button" class="copy">복사</button></figcaption>` +
     `<pre><code class="hljs">${highlight(code, lang)}</code></pre></figure>`
   )
 }

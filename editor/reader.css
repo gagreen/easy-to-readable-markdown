@@ -26,6 +26,7 @@
   --mono-default: 'JetBrains Mono', ui-monospace, Menlo, 'Apple SD Gothic Neo', monospace;
   --body: var(--body-default);
   --mono: var(--mono-default);
+  --font-weight: 400;
   --line-height: 1.75;
   --letter-spacing: 0em;
   --paragraph-spacing: 0.6em;
@@ -361,6 +362,7 @@ body {
 .cm-editor .cm-content.cm-lineWrapping {
   /* 없으면 본문 폭이 가장 넓은 표만큼 늘어난다. */
   min-width: 0;
+  font-weight: var(--font-weight);
   letter-spacing: var(--letter-spacing);
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -384,6 +386,18 @@ body {
 .cm-content code,
 .cm-content pre {
   letter-spacing: 0;
+}
+
+.cm-code-line,
+.cm-block-diagram,
+.cm-content pre {
+  font-weight: 400;
+}
+
+/* 브라우저 기본값 bolder는 본문 두께에 따라 900까지 굵어진다. */
+.cm-content strong,
+.cm-content b {
+  font-weight: 700;
 }
 
 .cm-selectionBackground,
@@ -853,11 +867,12 @@ figure.code pre {
   font-size: 12px;
   line-height: 1;
   overflow: hidden;
-  opacity: 0.55;
+  opacity: 0.85;
   transition: opacity 0.15s;
 }
 
-.zoom-control:hover {
+.zoom-control:hover,
+.zoom-control:focus-within {
   opacity: 1;
 }
 
@@ -868,6 +883,13 @@ figure.code pre {
   border: 0;
   padding: 6px 10px;
   cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .zoom-control button {
+    min-width: 40px;
+    min-height: 40px;
+  }
 }
 
 .zoom-control button:hover {
@@ -970,6 +992,39 @@ html:not(.light) .reading-lightTheme {
   width: 100%;
   margin: 6px 0;
   accent-color: var(--blue);
+}
+
+.outline-panel button {
+  display: block;
+  width: 100%;
+  padding-block: 5px;
+  padding-right: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.outline-panel button:hover {
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.reading-reset {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.reading-reset:hover {
+  background: color-mix(in srgb, var(--fg) 8%, var(--bg));
 }
 
 .reading-panel p {

@@ -34,8 +34,13 @@ function copyText(text: string): boolean {
 }
 
 function flash(label: Element, copied: boolean) {
-  label.textContent = copied ? 'Copied' : 'Copy failed'
-  setTimeout(() => (label.textContent = 'Copy'), 1200)
+  label.textContent = copied ? '복사됨' : '복사 실패'
+  setTimeout(() => (label.textContent = '복사'), 1200)
+}
+
+// 편집기가 여는 주소에만 여는 방법을 알려 준다.
+function linkMark(href: string) {
+  return mark('cm-link', /^(https?|mailto):/i.test(href) ? { 'data-url': href, title: 'Cmd/Ctrl+클릭으로 열기' } : { 'data-url': href })
 }
 
 function focusAt(view: any, dom: HTMLElement) {
@@ -196,8 +201,8 @@ class ImageWidget extends WidgetType {
     text.textContent = this.alt ? `${this.alt} · ${name}` : name
     const copy = document.createElement('span')
     copy.className = 'cm-image-copy'
-    copy.textContent = 'Copy'
-    copy.title = 'Copy the image path'
+    copy.textContent = '복사'
+    copy.title = '이미지 경로 복사'
     dom.append(icon, text, copy)
     return dom
   }
@@ -220,7 +225,7 @@ const hiddenIndent = Decoration.replace({ atomic: true })
 const mark = (cls: string, attributes?: Record<string, string>) => Decoration.mark({ class: cls, attributes })
 const line = (cls: string) => Decoration.line({ class: cls })
 
-function frontMatterEnd(text: string): number {
+export function frontMatterEnd(text: string): number {
   const match = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/.exec(text)
   return match ? match[0].length : -1
 }
@@ -298,7 +303,7 @@ function build(state: any, focused: boolean) {
           const url = node.getChild('URL')
           if (marks.length < 2 || !url) return
           const href = doc.sliceString(url.from, url.to)
-          if (marks[1].from > marks[0].to) out.push(mark('cm-link', { 'data-url': href }).range(marks[0].to, marks[1].from))
+          if (marks[1].from > marks[0].to) out.push(linkMark(href).range(marks[0].to, marks[1].from))
           if (!touches(from, to)) {
             out.push(hidden.range(from, marks[0].to))
             out.push(hidden.range(marks[1].from, to))
@@ -318,7 +323,7 @@ function build(state: any, focused: boolean) {
         case 'URL':
         case 'Autolink': {
           const href = doc.sliceString(from, to).replace(/^<|>$/g, '')
-          out.push(mark('cm-link', { 'data-url': href }).range(from, to))
+          out.push(linkMark(href).range(from, to))
           return false
         }
         case 'Blockquote': {

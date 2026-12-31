@@ -2,6 +2,25 @@
   display: none !important;
 }
 
+/* 저장한 색 설정은 스크립트가 읽으므로, 그 전에는 시스템의 색을 따른다. */
+@media (prefers-color-scheme: light) {
+  html:not(.light, .dark) {
+    --bg: #ffffff;
+    --fg: #1f2328;
+    --surface: #f6f8fa;
+    --border: #d1d9e0;
+    color-scheme: light;
+  }
+}
+
+/* 빈 문서는 빈 줄 하나뿐이다. 커서 위치가 밀리지 않도록 자리를 차지하지 않게 둔다. */
+#doc .cm-line:only-child:has(> br:only-child)::before {
+  content: '여기에 Markdown을 입력하세요';
+  position: absolute;
+  color: var(--muted);
+  pointer-events: none;
+}
+
 #start {
   max-width: 520px;
   margin: 0 auto;
@@ -35,6 +54,18 @@
   background: color-mix(in srgb, var(--fg) 8%, var(--surface));
 }
 
+#drafts div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+#drafts span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
 #bar {
   position: fixed;
   top: 10px;
@@ -43,7 +74,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: calc(100vw - 230px);
+  max-width: calc(100vw - 290px);
   padding: 3px 12px;
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -65,8 +96,48 @@
   text-overflow: ellipsis;
 }
 
+#rename {
+  field-sizing: content;
+  min-width: 6em;
+  padding: 1px 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+#rename:hover,
+#rename:focus {
+  border-color: var(--border);
+}
+
+html.dragging::after {
+  content: '';
+  position: fixed;
+  inset: 10px;
+  border: 2px dashed var(--link);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
 #state {
   color: var(--muted);
+}
+
+#state.dirty {
+  color: var(--fg);
+}
+
+#state.dirty::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--orange);
 }
 
 #notice {
@@ -92,4 +163,44 @@
 
 #notice button {
   margin: 0 6px 6px 0;
+}
+
+/* 좁은 화면에서는 상단 바와 겹치지 않게 확대 도구를 아래로 보낸다. */
+@media (max-width: 640px) {
+  #bar {
+    max-width: calc(100vw - 28px);
+  }
+
+  #rename {
+    min-width: 3em;
+  }
+
+  .zoom-control {
+    top: auto;
+    bottom: 10px;
+  }
+
+  .reading-panel {
+    inset: auto 14px 62px auto;
+  }
+
+  #notice {
+    top: 64px;
+  }
+
+  #doc {
+    padding-top: 64px;
+  }
+}
+
+@media (pointer: coarse) {
+  #start button,
+  #bar button,
+  #notice button {
+    min-height: 40px;
+  }
+
+  #bar a {
+    padding: 10px 0;
+  }
 }

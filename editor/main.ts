@@ -12,15 +12,18 @@ import {
   markdown,
   markdownKeymap,
   markdownLanguage,
+  openSearchPanel,
   runScopeHandlers,
   search,
   searchKeymap,
   syntaxHighlighting,
   tags
 } from '../lib/codemirror.mjs'
+import { formatKeymap } from './format'
 import { listKeymap, renumberOnDelete } from './list'
 import { livePreview, refresh } from './live'
 import { changedRegion, mergeText } from './merge'
+import { outlinePanel } from './outline'
 import { readingPanel } from './panel'
 import { normalizeReading, readingStyle, resolveTheme, type Mode, type Reading } from './settings'
 import { addTableRow } from './table'
@@ -79,7 +82,7 @@ const view = new EditorView({
       drawSelection(),
       EditorView.lineWrapping,
       markdown({ base: markdownLanguage, addKeymap: false }),
-      keymap.of([{ key: 'Enter', run: addTableRow }, ...tableKeymap, ...listKeymap, ...findKeymap, ...markdownKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
+      keymap.of([{ key: 'Enter', run: addTableRow }, ...tableKeymap, ...formatKeymap, ...listKeymap, ...findKeymap, ...markdownKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
       search({ top: true, scrollToMatch: (range: any) => EditorView.scrollIntoView(range, { y: 'center' }) }),
       EditorState.phrases.of(searchPhrases),
       syntaxHighlighting(markdownStyle),
@@ -161,11 +164,17 @@ await applySettings()
 const control = document.createElement('div')
 control.className = 'zoom-control'
 control.innerHTML =
-  '<button type="button" data-zoom="out" aria-label="Zoom out">−</button>' +
-  '<button type="button" data-zoom="reset" class="zoom-value" aria-label="Reset zoom">100%</button>' +
-  '<button type="button" data-zoom="in" aria-label="Zoom in">+</button>'
-control.prepend(readingSettings.button)
-document.body.append(control, readingSettings.panel)
+  '<button type="button" data-zoom="out" aria-label="축소" title="축소 (Cmd/Ctrl+-)">−</button>' +
+  '<button type="button" data-zoom="reset" class="zoom-value" aria-label="원래 크기" title="원래 크기 (Cmd/Ctrl+0)">100%</button>' +
+  '<button type="button" data-zoom="in" aria-label="확대" title="확대 (Cmd/Ctrl++)">+</button>'
+const find = document.createElement('button')
+find.type = 'button'
+find.textContent = '찾기'
+find.title = '찾기 (Cmd/Ctrl+F)'
+find.addEventListener('click', () => openSearchPanel(view))
+const outline = outlinePanel(view)
+control.prepend(outline.button, find, readingSettings.button)
+document.body.append(control, readingSettings.panel, outline.panel)
 const label = control.querySelector('.zoom-value') as HTMLElement
 
 function readZoom(): number {

@@ -12,6 +12,15 @@ export type Handle = {
 
 const BOM = '\ufeff'
 
+export const MARKDOWN_NAME = /\.(md|markdown)$/i
+
+// 저장 창과 내려받기에서 거절되거나 바뀌는 글자를 없앤다.
+export function fileName(typed: string): string {
+  const name = typed.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').trim().replace(/^\.+/, '')
+  if (!name) return '새 문서.md'
+  return MARKDOWN_NAME.test(name) ? name : `${name}.md`
+}
+
 // UTF-8이 아니면 null을 돌려준다.
 export async function read(file: Blob): Promise<Decoded | null> {
   let raw: string

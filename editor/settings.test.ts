@@ -1,5 +1,7 @@
 import { assert, test } from 'orca/testing'
-import { fontStack, normalizeReading, readingStyle, resolveTheme, type Reading } from './settings'
+import manifest from '../orca-plugin.json' with { type: 'json' }
+import { withDefaults, type Setting } from './schema'
+import { DEFAULT_READING, fontStack, normalizeReading, readingStyle, resolveTheme, type Reading } from './settings'
 
 test('빈 글꼴 이름은 기본 글꼴만 쓴다', () => {
   assert.equal(fontStack('  ', 'sans-serif'), 'sans-serif')
@@ -13,6 +15,7 @@ test('설정값을 CSS 변수로 바꾼다', () => {
   const reading: Reading = {
     bodyFont: '',
     codeFont: 'D2Coding',
+    fontWeight: 450,
     lineHeight: 1.75,
     letterSpacing: -0.02,
     paragraphSpacing: 0.8,
@@ -25,6 +28,7 @@ test('설정값을 CSS 변수로 바꾼다', () => {
   assert.deepEqual(readingStyle(reading), {
     '--body': 'var(--body-default)',
     '--mono': '"D2Coding", var(--mono-default)',
+    '--font-weight': '450',
     '--line-height': '1.75',
     '--letter-spacing': '-0.02em',
     '--paragraph-spacing': '0.8em',
@@ -54,4 +58,8 @@ test("저장된 'orca'는 'default'로 읽고 이름난 테마는 그대로 둔�
 
   assert.deepEqual(reading, { colorMode: 'light', lightTheme: 'default', darkTheme: 'nord' })
   assert.deepEqual(resolveTheme(reading, 'dark'), { mode: 'light', theme: 'github-light' })
+})
+
+test('되돌리기의 기본값은 매니페스트의 기본값과 같다', () => {
+  assert.deepEqual(DEFAULT_READING, withDefaults(manifest.contributes.settings as Setting[], {}))
 })

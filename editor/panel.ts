@@ -1,8 +1,8 @@
 import { BODY_FONTS, CODE_FONTS, installedFonts, searchFonts, type InstalledFont } from './fonts'
-import { fontStack, type Reading } from './settings'
+import { DEFAULT_READING, fontStack, type Reading } from './settings'
 
 type FontKey = 'bodyFont' | 'codeFont'
-type SpacingKey = 'letterSpacing' | 'lineHeight' | 'paragraphSpacing'
+type SpacingKey = 'contentWidth' | 'fontWeight' | 'letterSpacing' | 'lineHeight' | 'paragraphSpacing'
 type ThemeKey = 'colorMode' | 'lightTheme' | 'darkTheme'
 type Save = (key: ThemeKey | FontKey | SpacingKey, value: string | number) => Promise<void>
 
@@ -56,6 +56,8 @@ const FONT_FIELDS = [
 
 // 범위는 orca-plugin.json과 같아야 한다. 벗어난 값은 Orca가 저장을 거부한다.
 const SPACING_FIELDS = [
+  { key: 'contentWidth', title: '본문 폭', min: 480, max: 1400, step: 20, unit: 'px' },
+  { key: 'fontWeight', title: '글자 두께', min: 300, max: 600, step: 50, unit: '' },
   { key: 'letterSpacing', title: '자간', min: -0.05, max: 0.1, step: 0.005, unit: 'em' },
   { key: 'lineHeight', title: '줄 간격', min: 1.2, max: 2.4, step: 0.05, unit: '' },
   { key: 'paragraphSpacing', title: '문단 간격', min: 0.3, max: 1.5, step: 0.1, unit: '' }
@@ -221,6 +223,21 @@ export function readingPanel(show: (reading: Reading) => void, reload: () => Pro
     saving--
     await reload()
   }
+  async function reset() {
+    // 앱마다 기본 테마가 다르면 그 앱이 settings.defaults로 알려 준다.
+    const defaults = { ...DEFAULT_READING, ...(orca.settings as { defaults?: Partial<Reading> }).defaults }
+    saving++
+    try {
+      for (const [key, value] of Object.entries(defaults)) {
+        if (current[key as keyof Reading] !== value) await orca.settings.set(key, value)
+      }
+      error.textContent = ''
+    } catch {
+      error.textContent = '일부 설정을 되돌리지 못했습니다.'
+    }
+    saving--
+    await reload()
+  }
   const preview = (key: SpacingKey, value: number) => {
     current = { ...current, [key]: value }
     show(current)
@@ -229,7 +246,12 @@ export function readingPanel(show: (reading: Reading) => void, reload: () => Pro
   const themes = [MODE_FIELD, ...THEME_FIELDS].map((field) => themeField(field, save))
   const fonts = FONT_FIELDS.map((field) => fontField(field, save))
   const spacings = SPACING_FIELDS.map((field) => spacingField(field, preview, save))
-  panel.append(...[...themes, ...fonts, ...spacings].map((field) => field.row), error)
+  const restore = document.createElement('button')
+  restore.type = 'button'
+  restore.className = 'reading-reset'
+  restore.textContent = '기본값으로 되돌리기'
+  restore.addEventListener('click', reset)
+  panel.append(...[...themes, ...fonts, ...spacings].map((field) => field.row), restore, error)
 
   const button = document.createElement('button')
   button.type = 'button'

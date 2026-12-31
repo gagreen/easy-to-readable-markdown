@@ -3,6 +3,7 @@ export type Mode = 'light' | 'dark'
 export type Reading = {
   bodyFont: string
   codeFont: string
+  fontWeight: number
   lineHeight: number
   letterSpacing: number
   paragraphSpacing: number
@@ -10,6 +11,20 @@ export type Reading = {
   colorMode: 'system' | Mode
   lightTheme: string
   darkTheme: string
+}
+
+// 값은 orca-plugin.json의 기본값과 같아야 한다.
+export const DEFAULT_READING: Reading = {
+  bodyFont: '',
+  codeFont: '',
+  fontWeight: 400,
+  lineHeight: 1.75,
+  letterSpacing: -0.01,
+  paragraphSpacing: 0.6,
+  contentWidth: 760,
+  colorMode: 'system',
+  lightTheme: 'default',
+  darkTheme: 'default'
 }
 
 // 저장된 'orca'는 'default'와 같은 뜻이다. Orca는 선택지에 없는 저장값도 그대로 돌려준다.
@@ -42,6 +57,7 @@ export function readingStyle(reading: Reading): Record<string, string> {
   return {
     '--body': fontStack(reading.bodyFont, 'var(--body-default)'),
     '--mono': fontStack(reading.codeFont, 'var(--mono-default)'),
+    '--font-weight': String(reading.fontWeight),
     '--line-height': String(reading.lineHeight),
     '--letter-spacing': `${reading.letterSpacing}em`,
     '--paragraph-spacing': `${reading.paragraphSpacing}em`,
