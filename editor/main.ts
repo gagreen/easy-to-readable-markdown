@@ -23,6 +23,7 @@ import { formatKeymap } from './format'
 import { listKeymap, renumberOnDelete } from './list'
 import { livePreview, refresh } from './live'
 import { changedRegion, mergeText } from './merge'
+import { outlinePanel } from './outline'
 import { readingPanel } from './panel'
 import { normalizeReading, readingStyle, resolveTheme, type Mode, type Reading } from './settings'
 import { addTableRow } from './table'
@@ -171,8 +172,9 @@ find.type = 'button'
 find.textContent = '찾기'
 find.title = '찾기 (Cmd/Ctrl+F)'
 find.addEventListener('click', () => openSearchPanel(view))
-control.prepend(find, readingSettings.button)
-document.body.append(control, readingSettings.panel)
+const outline = outlinePanel(view)
+control.prepend(outline.button, find, readingSettings.button)
+document.body.append(control, readingSettings.panel, outline.panel)
 const label = control.querySelector('.zoom-value') as HTMLElement
 
 function readZoom(): number {

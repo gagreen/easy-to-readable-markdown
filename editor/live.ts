@@ -225,7 +225,7 @@ const hiddenIndent = Decoration.replace({ atomic: true })
 const mark = (cls: string, attributes?: Record<string, string>) => Decoration.mark({ class: cls, attributes })
 const line = (cls: string) => Decoration.line({ class: cls })
 
-function frontMatterEnd(text: string): number {
+export function frontMatterEnd(text: string): number {
   const match = /^---\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/.exec(text)
   return match ? match[0].length : -1
 }

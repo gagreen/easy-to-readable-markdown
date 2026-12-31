@@ -994,6 +994,24 @@ html:not(.light) .reading-lightTheme {
   accent-color: var(--blue);
 }
 
+.outline-panel button {
+  display: block;
+  width: 100%;
+  padding-block: 5px;
+  padding-right: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.outline-panel button:hover {
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
 .reading-reset {
   width: 100%;
   padding: 6px 8px;
